@@ -340,6 +340,20 @@ test("small text is cut down to 12 mm letters, and refused below", () => {
       }),
     (e) => e instanceof RangeError && /at least 12/.test(e.message),
   );
+  // So many letters that the gaps alone fill the width
+  assert.throws(
+    () =>
+      layoutPuzzle({
+        style: "jigsaw",
+        text: "MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM",
+        font: RIGHTEOUS,
+        width: 80,
+      }),
+    (e) =>
+      e instanceof RangeError &&
+      /no room for 40 letters/.test(e.message) &&
+      !/0 mm tall/.test(e.message),
+  );
   // A single tall letter is capped at 0.45 × the width
   const I = layoutPuzzle({
     style: "jigsaw",

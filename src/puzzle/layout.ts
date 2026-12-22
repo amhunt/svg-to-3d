@@ -203,7 +203,11 @@ export function setPuzzleText(o: PuzzleLayoutOptions) {
         ? `At ${round1(width)} mm wide the letters would be ${round1(h)} mm tall, and a jigsaw needs at least ${MIN_LETTER}. Make the puzzle wider, shorten the text or use the tray style.`
         : `At ${round1(width)} mm wide the letters would be ${round1(h)} mm tall, and a tray needs at least ${MIN_LETTER}. Make the puzzle wider or shorten the text.`,
     );
-  if (!(scale > 0)) throw tooSmall(0);
+  if (!(scale > 0)) {
+    throw new RangeError(
+      `At ${round1(width)} mm wide there's no room for ${row.slots.length} letters. Make the puzzle wider or shorten the text.`,
+    );
+  }
   const bandHeight = bandUnits * scale;
   const height = 2 * margin + bandHeight;
   const rowWidth = inkUnits * scale + spaced;
