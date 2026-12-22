@@ -6,7 +6,8 @@ already on every color.
 
 Extracted from the tool at [hunt.codes/svg-to-3d](https://www.hunt.codes/svg-to-3d),
 where it turns flat vector art into multi-color prints. It also makes
-[stained glass signs](#stained-glass-signs) out of a word and a font.
+[stained glass signs](#stained-glass-signs) and [name puzzles](#name-puzzles)
+out of a word and a font.
 
 ## Install
 
@@ -257,6 +258,93 @@ round panel is as high as it is wide, whatever `height` says.
 
 Print it the way the original was printed: one wall, 100% aligned
 rectilinear infill, translucent PETG for the glass.
+
+## Name puzzles
+
+Type a name, get a puzzle: every letter one piece, in a jigsaw or standing
+in a board of wells.
+
+```ts
+import { parse } from "opentype.js";
+import {
+  layoutPuzzle,
+  buildPuzzle,
+  exportObjectsToThreeMf,
+} from "svg-to-3d/puzzle"; // no three, no DOM
+
+const font = parse(
+  await (await fetch("/fonts/Righteous-Regular.ttf")).arrayBuffer(),
+);
+
+// 1. Measure it out and cut it. The same seed gives the same cut.
+const layout = layoutPuzzle({
+  style: "jigsaw",
+  text: "HUNT",
+  font,
+  width: 200,
+  seed: 7,
+});
+layout.pieces; // [{ id, name: "H" | "Piece 3", kind: "letter" | "piece", footprint, plain, knobs, mates }]
+
+// 2. Meshes: the pieces, and a tray for them beside it.
+const puzzle = buildPuzzle(layout, { colorMode: "face" });
+puzzle.svg; // the cuts from above, in mm
+puzzle.warnings; // [{ code, message }]
+
+// 3. Two objects, "Puzzle" and "Tray", on two filaments.
+const blob = await exportObjectsToThreeMf(puzzle.objects, { name: "hunt" });
+```
+
+- **A jigsaw** cuts the background round the letters into pieces about
+  `pieceSize` across, with S-curved edges. Background pieces are knobbed
+  to their neighbours where a knob fits and merged where one doesn't;
+  letters have no knobs. Every cut is checked — no holes, no neck under 2.4 mm, no
+  piece that vanishes when you shave 2.5 mm off it, no loose piece that
+  could have had a knob — and a cut that fails is tried again with the
+  next seed, up to 10 times, before it comes back with `cut-imperfect`.
+  The tray is a frame round a well 0.4 mm bigger than the panel, with a
+  finger notch.
+- **The tray style** is the letters alone, 10 mm tall, in wells 4 mm deep
+  and 0.3 mm bigger all round. A counter big enough leaves a post.
+- **Letters are whole.** The dot of an "i" is joined to its stem by a
+  4 mm strip, gaps between strokes narrower than 4 mm are closed, and a
+  counter too small to cut is filled, all of it in the wood color so the
+  letter still reads as the font drew it. In a jigsaw, a mark too small to
+  be a piece (a full stop) is printed on the background piece round it,
+  with a `merged-mark` warning.
+- **Color** is one footprint split into lettering and wood. `"face"` (the
+  default) prints the wood to 0.6 mm below the top and the split in the
+  last three layers, so the filament only changes on those. `"solid"` runs
+  both colors the full height, and changes on every layer.
+
+Letters under 12 mm tall throw a `RangeError` that says to widen the
+puzzle; letters are never taller than 0.45 × `width`.
+
+| `layoutPuzzle` | default |                                                  |
+| -------------- | ------- | ------------------------------------------------ |
+| `style`        |         | `"jigsaw"` or `"tray"`                           |
+| `text`, `font` |         | one line                                         |
+| `width`        |         | mm; the height follows from the text             |
+| `clearance`    | 0.2     | mm between two pieces, 0.1 to 0.5                |
+| `seed`         | 1       | which cut                                        |
+| `pieceSize`    | 26      | mm, 18 to 40; raised on a big panel to stay fast |
+
+| `buildPuzzle` | default                 |                                               |
+| ------------- | ----------------------- | --------------------------------------------- |
+| `thickness`   | 4, or 10 in a tray      | mm; 3 to 6, or 8 to 14                        |
+| `tray`        | true                    | the jigsaw's frame, or the tray style's board |
+| `colorMode`   | `"face"`                | or `"solid"`                                  |
+| `colors`      | wood board, red letters | `{ board, letters, tray }`, tray as the board |
+
+`exportObjectsToThreeMf` is the general version of `exportToThreeMf`:
+objects with names, made of parts with the filament slot each starts on
+given outright, and an optional `at` to place one on the plate. A puzzle
+of thirty pieces in two colors asks for two slots, not thirty.
+`exportToThreeMf` writes exactly what it did in 0.5.0.
+
+Print a short word first to check the fit, at the clearance you mean to
+use. None of the numbers here has been checked against a toy-safety
+standard, and the pieces are small: keep them from children under 3.
 
 ## Why not just extrude it
 
