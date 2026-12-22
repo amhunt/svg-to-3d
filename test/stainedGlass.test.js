@@ -14,81 +14,18 @@ import {
   starterStainedGlass,
   STARTER_STYLES,
 } from "../dist/index.js";
+import { parseDesign } from "../dist/stainedGlass/index.js";
 import {
   areaOf,
+  grow,
   overlap,
+  pointsOf,
   rectRegion,
   regionOf,
-} from "../dist/stainedGlass/clip.js";
+} from "../dist/shared/clip.js";
+import { distanceToRing, insideRings } from "../dist/shared/rings.js";
+import { font } from "./blockFont.js";
 import { bounds, signedVolume, unpairedEdges } from "./helpers.js";
-
-// A font of blocks, in a 1000-unit em with y up, the way font files are
-// drawn. Enough to lay text out and far easier to reason about than a real
-// face: I is a bar, L has an inside corner, O has a counter.
-const GLYPHS = {
-  I: [
-    [
-      [0, 0],
-      [300, 0],
-      [300, 700],
-      [0, 700],
-    ],
-  ],
-  L: [
-    [
-      [0, 0],
-      [500, 0],
-      [500, 220],
-      [240, 220],
-      [240, 700],
-      [0, 700],
-    ],
-  ],
-  O: [
-    [
-      [0, 0],
-      [600, 0],
-      [600, 700],
-      [0, 700],
-    ],
-    [
-      [200, 200],
-      [200, 500],
-      [400, 500],
-      [400, 200],
-    ],
-  ],
-  // A block with a slot let into its right side, far narrower than the lead
-  E: [
-    [
-      [0, 0],
-      [600, 0],
-      [600, 340],
-      [200, 340],
-      [200, 360],
-      [600, 360],
-      [600, 700],
-      [0, 700],
-    ],
-  ],
-};
-const font = {
-  unitsPerEm: 1000,
-  stringToGlyphs: (text) =>
-    Array.from(text).map((char) => ({
-      index: GLYPHS[char] ? 1 : 0,
-      getPath: (x, y, size) => ({
-        commands: (GLYPHS[char] ?? []).flatMap((ring) => [
-          ...ring.map(([px, py], i) => ({
-            type: i === 0 ? "M" : "L",
-            x: x + (px * size) / 1000,
-            y: y - (py * size) / 1000,
-          })),
-          { type: "Z" },
-        ]),
-      }),
-    })),
-};
 
 const svg = (body, viewBox = "0 0 200 80") =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${body}</svg>`;
@@ -1079,4 +1016,480 @@ test("starter: every style draws a printable panel, word or no word", () => {
     starterStainedGlass(layout, { seed: 2 }),
     starterStainedGlass(layout, { seed: 2, style: STARTER_STYLES[1] }),
   );
+});
+
+const SHAPES = ["rect", "round", "oval", "arched"];
+
+/** The lead mesh's bounds: the panel's own, once loops and feet are off. */
+const panelOrigin = (glass) => {
+  const b = bounds(glass.meshes[0]);
+  return { x: b.min[0], z: b.min[2] };
+};
+
+test("shapes: every shape and style is one lead part, watertight, with no glass in the frame", () => {
+  for (const shape of SHAPES) {
+    for (const text of ["ILO", ["LEO", "OIL"], ""]) {
+      const layout = layoutStainedGlass({ text, font, width: 180, shape });
+      assert.equal(layout.shape, shape);
+      // Glass may come up to the frame's inner edge and no further
+      const glassArea = regionOf([layout.glassOutline], 1e5);
+      const allowed = grow(glassArea, 0.01).map(pointsOf);
+      const panelArea = areaOf(regionOf([layout.outline], 1e5));
+      for (const style of STARTER_STYLES) {
+        const label = `${shape}, ${JSON.stringify(text)}, ${style}`;
+        const glass = buildStainedGlass(
+          layout,
+          starterStainedGlass(layout, { style, seed: 2 }),
+        );
+        assertPrintable(glass, label);
+        assert.equal(
+          components(glass.meshes[0]),
+          1,
+          `${label}: lead is one part`,
+        );
+        assert.ok(
+          !glass.warnings.some((w) => w.code === "lead-islands"),
+          label,
+        );
+        // Lead and glass fill the outline, all 1.6 mm deep
+        const volume = glass.meshes.reduce(
+          (sum, m) => sum + signedVolume(m),
+          0,
+        );
+        assert.ok(
+          Math.abs(volume - panelArea * 1.6) < panelArea * 1.6 * 1e-3,
+          `${label}: volume ${volume} for ${panelArea} mm²`,
+        );
+        const at = panelOrigin(glass);
+        for (const mesh of glass.meshes.slice(1)) {
+          const v = mesh.vertices;
+          for (let i = 0; i < v.length; i += 3) {
+            const x = v[i] - at.x;
+            const y = v[i + 2] - at.z;
+            assert.ok(
+              insideRings(x, y, allowed),
+              `${label}: glass at ${x}, ${y}`,
+            );
+          }
+        }
+        assert.ok(
+          glass.pieces.filter((p) => p.region === "background").length >= 4,
+          label,
+        );
+      }
+    }
+  }
+});
+
+test("shapes: sizes and outlines", () => {
+  const round = layoutStainedGlass({
+    text: "IL",
+    font,
+    width: 150,
+    height: 40,
+    shape: "round",
+  });
+  assert.deepEqual(round.size, { width: 150, height: 150 });
+  const oval = layoutStainedGlass({
+    text: "IL",
+    font,
+    width: 150,
+    shape: "oval",
+  });
+  assert.ok(Math.abs(oval.size.height - 105) < 1e-9);
+  const arched = layoutStainedGlass({
+    text: "IL",
+    font,
+    width: 150,
+    shape: "arched",
+  });
+  assert.ok(Math.abs(arched.size.height - 120) < 1e-9);
+  const scene = layoutStainedGlass({ text: "", width: 150, shape: "arched" });
+  assert.ok(Math.abs(scene.size.height - 187.5) < 1e-9);
+  assert.equal(scene.band, null);
+  assert.deepEqual(scene.lines, []);
+  // The arch's peak is the top middle, its sides straight below half the width
+  assert.ok(
+    scene.outline.some(
+      (p) => Math.abs(p.x - 75) < 1e-9 && Math.abs(p.y) < 1e-9,
+    ),
+  );
+  assert.ok(scene.outline.some((p) => p.x === 0 && p.y === 75));
+  // The frame is the same width all round
+  for (const p of scene.glassOutline) {
+    assert.ok(Math.abs(distanceToRing(scene.outline, p) - 3.7) < 0.02);
+  }
+  assert.throws(
+    () => layoutStainedGlass({ text: "IL", font, width: 150, shape: "star" }),
+    RangeError,
+  );
+  // A word too long for a small round panel says so
+  assert.throws(
+    () =>
+      layoutStainedGlass({
+        text: "ILOILOILOILOILOI",
+        font,
+        width: 100,
+        shape: "round",
+      }),
+    /^RangeError: 100 x 100 mm is too small for "ILOILOILOILOILOI"/,
+  );
+  // The line named is the one that sets the size, not the one with the
+  // most characters: seven Os are wider than nine Is
+  for (const shape of ["rect", "arched"]) {
+    assert.throws(
+      () =>
+        layoutStainedGlass({
+          text: ["IIIIIIIII", "OOOOOOO"],
+          font,
+          width: 60,
+          shape,
+        }),
+      /too (narrow|small) for "OOOOOOO"/,
+    );
+  }
+  // A short oval is too small, not too narrow
+  assert.throws(
+    () =>
+      layoutStainedGlass({
+        text: "OIL",
+        font,
+        width: 200,
+        height: 20,
+        shape: "oval",
+      }),
+    /^RangeError: 200 x 20 mm is too small for "OIL"/,
+  );
+});
+
+test("shapes: a word inside a curve keeps its margin, and on an arch rests low", () => {
+  for (const shape of ["round", "oval", "arched"]) {
+    for (const text of ["ILO", ["LEO", "IL"]]) {
+      const layout = layoutStainedGlass({ text, font, width: 200, shape });
+      const { band, letters } = layout;
+      const tall = Math.max(...letters.map((l) => l.box.height));
+      const pad = 0.57 * tall;
+      const corners = [
+        { x: band.x, y: band.y },
+        { x: band.x + band.width, y: band.y },
+        { x: band.x + band.width, y: band.y + band.height },
+        { x: band.x, y: band.y + band.height },
+      ];
+      const gaps = corners.map((p) => distanceToRing(layout.glassOutline, p));
+      const label = `${shape} ${JSON.stringify(text)}`;
+      for (const gap of gaps) assert.ok(gap >= pad - 0.01, label);
+      // As big as fits: some corner is right at the margin
+      assert.ok(Math.min(...gaps) < pad + 0.05, label);
+      assert.ok(Math.abs(band.x + band.width / 2 - 100) < 2e-3, label);
+      const bottom = Math.max(...layout.glassOutline.map((p) => p.y));
+      if (shape === "arched") {
+        assert.ok(
+          Math.abs(bottom - (band.y + band.height) - pad) < 0.01,
+          label,
+        );
+      } else {
+        assert.ok(
+          Math.abs(band.y + band.height / 2 - layout.size.height / 2) < 2e-3,
+          label,
+        );
+      }
+    }
+  }
+});
+
+test("two lines: one letter size, each centred, a lead apart", () => {
+  const layout = layoutStainedGlass({ text: ["LEO", "IL"], font, width: 200 });
+  const [first, second] = layout.lines;
+  assert.equal(layout.lines.length, 2);
+  assert.equal(layout.text, "LEO\nIL");
+  assert.ok(Math.abs(second.y - (first.y + first.height) - 2.2) < 1e-9);
+  assert.ok(Math.abs(first.height - second.height) < 1e-9);
+  for (const line of layout.lines) {
+    assert.equal(line.x, layout.band.x);
+    assert.equal(line.width, layout.band.width);
+  }
+  const rows = [layout.letters.slice(0, 3), layout.letters.slice(3)];
+  for (const row of rows) {
+    const x0 = Math.min(...row.map((l) => l.box.x));
+    const x1 = Math.max(...row.map((l) => l.box.x + l.box.width));
+    assert.ok(Math.abs((x0 + x1) / 2 - 100) < 1e-3);
+  }
+  // The longer line fills the width, with the margin of a one-line sign
+  const pad = 0.57 * first.height;
+  assert.ok(Math.abs(layout.band.x - 3.7 - pad) < 1e-3);
+  assert.ok(Math.abs(layout.band.y - 3.7 - pad) < 1e-3);
+  assert.ok(
+    Math.abs(
+      layout.size.height -
+        (2 * 3.7 + 2 * pad + first.height + second.height + 2.2),
+    ) < 1e-3,
+  );
+  assert.equal(layout.brief.lines.length, 2);
+  assert.equal(layout.brief.map.rows.length, 16);
+
+  // Lead runs between the lines: no piece of glass crosses the gap
+  const glass = buildStainedGlass(layout, starterStainedGlass(layout));
+  assertPrintable(glass, "two lines");
+  const gap = [first.y + first.height, second.y];
+  for (const piece of glass.pieces) {
+    if (piece.region === "background") continue;
+    const top = piece.box.y;
+    const bottom = piece.box.y + piece.box.height;
+    // Boxes are on the clipping grid, a tenth of a micron
+    assert.ok(bottom <= gap[0] + 1e-3 || top >= gap[1] - 1e-3, piece.region);
+  }
+});
+
+test("two lines: a blank line is no line, and three lines are refused", () => {
+  assert.deepEqual(
+    layoutStainedGlass({ text: ["ILO", ""], font, width: 200 }),
+    layoutStainedGlass({ text: "ILO", font, width: 200 }),
+  );
+  assert.deepEqual(
+    layoutStainedGlass({ text: [" ", "ILO"], font, width: 200 }),
+    layoutStainedGlass({ text: "ILO", font, width: 200 }),
+  );
+  assert.equal(layoutStainedGlass({ text: ["", ""], width: 200 }).band, null);
+  // A line break in one string is a space, as it always was
+  assert.equal(
+    layoutStainedGlass({ text: "IL\nO", font, width: 200 }).lines.length,
+    1,
+  );
+  assert.throws(
+    () => layoutStainedGlass({ text: ["I", "L", "O"], font, width: 200 }),
+    RangeError,
+  );
+});
+
+test("mounts: loops are lead with holes in, and change no glass", () => {
+  for (const shape of SHAPES) {
+    const layout = layoutStainedGlass({ text: "ILO", font, width: 160, shape });
+    const design = starterStainedGlass(layout);
+    const plain = buildStainedGlass(layout, design);
+    const looped = buildStainedGlass(layout, design, { mount: "loops" });
+    assertPrintable(looped, shape);
+    assert.equal(components(looped.meshes[0]), 1, `${shape}: lead is one part`);
+    assert.deepEqual(looped.pieces, plain.pieces);
+    // The same glass, only moved with the taller panel
+    const b0 = bounds(plain.meshes[0]);
+    const b1 = bounds(looped.meshes[0]);
+    plain.meshes.slice(1).forEach((m, k) => {
+      const n = looped.meshes[k + 1];
+      assert.deepEqual(n.triangles, m.triangles);
+      let worst = 0;
+      for (let i = 0; i < m.vertices.length; i += 3) {
+        worst = Math.max(
+          worst,
+          Math.abs(n.vertices[i] - b1.min[0] - (m.vertices[i] - b0.min[0])),
+          Math.abs(
+            n.vertices[i + 2] - b1.max[2] - (m.vertices[i + 2] - b0.max[2]),
+          ),
+        );
+      }
+      assert.ok(worst < 1e-3, `${shape}: glass moved ${worst}`);
+    });
+    // A 4 mm hole with 2.4 mm of lead round it, rising 6.4 mm above the top
+    assert.ok(Math.abs(looped.size.height - plain.size.height - 6.4) < 1e-9);
+    const rings = (svg) =>
+      svg.match(/fill="#080910"[^>]* d="([^"]*)"/)[1].split("Z").length - 1;
+    assert.equal(
+      rings(looped.svg) - rings(plain.svg),
+      shape === "rect" ? 2 : 1,
+      `${shape}: holes`,
+    );
+    assert.match(looped.svg, /viewBox="0 -6.4 160 /);
+  }
+  assert.throws(
+    () =>
+      buildStainedGlass(plain(), starterStainedGlass(plain()), {
+        mount: "hook",
+      }),
+    RangeError,
+  );
+});
+
+test("mounts: a stand's feet hold the panel by its frame, on flat bottoms only", () => {
+  const layout = layoutStainedGlass({ text: "ILO", font, width: 160 });
+  for (const leadHeight of [1.6, 1.2]) {
+    const glass = buildStainedGlass(layout, starterStainedGlass(layout), {
+      mount: "stand",
+      leadHeight,
+    });
+    assertPrintable(glass, "stand");
+    // The panel and two feet, all in the lead's filament slot
+    assert.equal(components(glass.meshes[0]), 3);
+    // `size` is the panel's alone; the feet stand 12 mm tall, 6 mm below it
+    assert.equal(glass.size.thickness, Math.max(1.6, leadHeight));
+    const extent = (axis) => {
+      let lo = Infinity;
+      let hi = -Infinity;
+      const p = glass.meshes[0].vertices;
+      for (let i = axis; i < p.length; i += 3) {
+        lo = Math.min(lo, p[i]);
+        hi = Math.max(hi, p[i]);
+      }
+      return hi - lo;
+    };
+    assert.ok(Math.abs(extent(1) - 12) < 1e-3);
+    assert.ok(extent(2) > glass.size.height + 6);
+    // The tops of the feet, printed on their sides: the slot is the lead
+    // plus 0.3 mm of play
+    const v = glass.meshes[0].vertices;
+    const xs = new Set();
+    for (let i = 0; i < v.length; i += 3) {
+      if (Math.abs(v[i + 1] - 12) < 1e-3 && v[i] < 0)
+        xs.add(Math.round(v[i] * 1000) / 1000);
+    }
+    const sorted = [...xs].sort((a, b) => a - b);
+    assert.equal(sorted.length, 6, JSON.stringify(sorted));
+    assert.ok(Math.abs(sorted[3] - sorted[2] - (leadHeight + 0.3)) < 0.01);
+    assert.ok(Math.abs(sorted[2] - sorted[1] - 4) < 0.01);
+  }
+  const arched = layoutStainedGlass({
+    text: "ILO",
+    font,
+    width: 160,
+    shape: "arched",
+  });
+  const standing = buildStainedGlass(arched, starterStainedGlass(arched), {
+    mount: "stand",
+  });
+  assert.equal(components(standing.meshes[0]), 3);
+
+  const round = layoutStainedGlass({
+    text: "ILO",
+    font,
+    width: 160,
+    shape: "round",
+  });
+  const rolled = buildStainedGlass(round, starterStainedGlass(round), {
+    mount: "stand",
+  });
+  assert.equal(components(rolled.meshes[0]), 1);
+  assert.deepEqual(
+    rolled.size,
+    buildStainedGlass(round, starterStainedGlass(round)).size,
+  );
+  assert.ok(rolled.warnings.some((w) => w.code === "stand-needs-flat-bottom"));
+
+  const thin = layoutStainedGlass({
+    text: "ILO",
+    font,
+    width: 160,
+    frameWidth: 2,
+  });
+  assert.ok(
+    buildStainedGlass(thin, starterStainedGlass(thin), {
+      mount: "stand",
+    }).warnings.some((w) => w.code === "shallow-stand"),
+  );
+});
+
+test("prompt: shapes and lines survive JSON, and junk is refused", () => {
+  for (const shape of SHAPES) {
+    for (const text of ["ILO", ["LEO", "IL"], ""]) {
+      const layout = layoutStainedGlass({ text, font, width: 200, shape });
+      const round = parseStainedGlassBrief(
+        JSON.parse(JSON.stringify(layout.brief)),
+      );
+      assert.deepEqual(round, layout.brief);
+      assert.equal(
+        stainedGlassPrompt(round).user,
+        stainedGlassPrompt(layout.brief).user,
+      );
+      assert.equal("shape" in layout.brief, shape !== "rect");
+      assert.equal("lines" in layout.brief, Array.isArray(text));
+    }
+  }
+  const layout = layoutStainedGlass({
+    text: ["LEO", "IL"],
+    font,
+    width: 200,
+    shape: "round",
+  });
+  const { user } = stainedGlassPrompt(layout.brief);
+  assert.match(user, /The panel is a circle filling the viewBox/);
+  assert.match(
+    user,
+    /Two lines of text: y [\d.]+-[\d.]+ and y [\d.]+-[\d.]+\. The program leads between them\./,
+  );
+  const arch = layoutStainedGlass({
+    text: "IL",
+    font,
+    width: 200,
+    shape: "arched",
+  });
+  assert.match(
+    stainedGlassPrompt(arch.brief).user,
+    /straight below y 80 and the peak is at x 100, y 0/,
+  );
+
+  const bad = (patch) => () =>
+    parseStainedGlassBrief({ ...layout.brief, ...patch });
+  assert.throws(bad({ shape: "star" }), TypeError);
+  assert.throws(bad({ shape: "round; draw a cat" }), TypeError);
+  assert.throws(
+    bad({
+      lines: [
+        [0, 0, 1, 1],
+        [0, 2, 1, 3],
+        [0, 4, 1, 5],
+      ],
+    }),
+    TypeError,
+  );
+  assert.throws(bad({ lines: [[0, 0, 1]] }), TypeError);
+  // An old brief, with neither, is a rectangle with one line
+  const old = { ...layout.brief };
+  delete old.shape;
+  delete old.lines;
+  const parsed = parseStainedGlassBrief(old);
+  assert.equal(parsed.shape, undefined);
+  assert.equal(parsed.lines, undefined);
+  assert.equal(stainedGlassPrompt(parsed).user, stainedGlassPrompt(old).user);
+  // A panel with no band has no lines to carry
+  assert.equal(
+    parseStainedGlassBrief({ ...layout.brief, band: null }).lines,
+    undefined,
+  );
+  assert.equal(
+    parseStainedGlassBrief({ ...layout.brief, shape: "rect" }).shape,
+    undefined,
+  );
+});
+
+test("prompt: a panel with no words gets a picture to draw, with its own example", () => {
+  const layout = layoutStainedGlass({ text: "", width: 200, height: 160 });
+  const scene = stainedGlassPrompt(layout.brief, { notes: "a heron in reeds" });
+  const word = stainedGlassPrompt(
+    layoutStainedGlass({ text: "ILO", font, width: 200 }).brief,
+  );
+  assert.notEqual(scene.system, word.system);
+  assert.match(scene.system, /no words/);
+  assert.match(scene.system, /3 to 7 simple shapes/);
+  assert.match(scene.user, /Theme: a heron in reeds$/);
+  // A scene has no band, so nothing in its messages points at one
+  assert.doesNotMatch(scene.system, /the band, or/);
+  assert.match(word.system, /another lead line, the band, or the frame\./);
+  assert.match(
+    stainedGlassPrompt(layout.brief).user,
+    /Theme: none: pick one simple subject from nature$/,
+  );
+  const example = scene.system.slice(scene.system.lastIndexOf("<svg xmlns"));
+  assert.match(example, /<\/svg>$/);
+  const glass = buildStainedGlass(plain({ width: 100, height: 80 }), example);
+  assertPrintable(glass, "scene example");
+  assert.ok(glass.pieces.length > 8);
+});
+
+test("build: diagnostics show what cleanup took, and the design reader is exported", () => {
+  const layout = plain();
+  const design = svg(
+    '<g id="background"><rect width="200" height="80" fill="#fdbc00"/><rect x="50" y="20" width="0.5" height="40" fill="#cd000e"/><path d="M100 10 L130 10 L101 11 Z" fill="#3c8dea"/></g>',
+  );
+  const glass = buildStainedGlass(layout, design, { diagnostics: true });
+  assert.ok(glass.cleanup.area > 0);
+  assert.match(glass.cleanup.path, /^M/);
+  assert.equal(buildStainedGlass(layout, design).cleanup, undefined);
+  assert.equal(parseDesign(design).shapes.length, 3);
 });

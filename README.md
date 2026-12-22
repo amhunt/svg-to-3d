@@ -166,6 +166,36 @@ drew:
 So a width is something you change in the layout and rebuild, with the
 same design. Nothing has to be redrawn.
 
+### Shapes, two lines and pictures
+
+```ts
+// Two lines share one letter size, centred, with lead between them
+layoutStainedGlass({ text: ["HUNT", "CODES"], font, width: 250 });
+
+// "rect" (the default), "round", "oval" or "arched". The size is given
+// here rather than set by the word, which is as big as fits inside the
+// glass with its margin all round; on an arch it rests low, under the arc.
+layoutStainedGlass({ text: "HUNT", font, width: 200, shape: "arched" });
+
+// No text at all: a picture. The prompt asks for one from `notes`.
+layoutStainedGlass({ text: "", width: 200, shape: "round" });
+```
+
+`buildStainedGlass` can add something to hang or stand it by, without
+touching the glass, so it can be switched freely:
+
+- `mount: "loops"`: lead rings on the top edge with a 4 mm hole, two on a
+  rectangle and one at the top of any other shape. `size` includes them.
+- `mount: "stand"`: two slotted feet, printed on their sides next to the
+  panel in the lead's filament slot, that it stands in by its frame. A
+  rectangle or an arch only; a round or oval panel warns
+  `stand-needs-flat-bottom` instead. `size` stays the panel's: the feet
+  sit 6 mm below it on the bed and print 12 mm tall.
+
+A layout saved from 0.4.0 won't build in 0.5.0, which needs its new
+`shape`, `outline`, `glassOutline` and `lines` fields. Lay it out again
+from the same options.
+
 ### Having a model draw it
 
 The dialect is small on purpose: it's what a language model can draw
@@ -199,8 +229,10 @@ much past 0.5 the model has drawn confetti.
 
 | `layoutStainedGlass` | default                         |                                                            |
 | -------------------- | ------------------------------- | ---------------------------------------------------------- |
-| `text`, `font`       |                                 | one line; empty text (with a `height`) gives a plain panel |
-| `width`              |                                 | overall mm, frame included; height follows from the text   |
+| `text`, `font`       |                                 | a line, or two as a list; empty text gives a plain panel   |
+| `shape`              | `"rect"`                        | `"round"`, `"oval"` or `"arched"`                          |
+| `width`              |                                 | overall mm, frame included; a rectangle's height follows   |
+| `height`             | see below                       | mm; read by a rectangle only when there's no text          |
 | `frameWidth`         | 3.7                             | mm                                                         |
 | `leadWidth`          | 2.2                             | mm, the lead between pieces                                |
 | `shards`             | 6                               | 1 (a few panes) to 10 (a mosaic) — a target for the design |
@@ -210,12 +242,18 @@ much past 0.5 the model has drawn confetti.
 | `letterSpacing`      | `leadWidth`                     | mm between letters                                         |
 | `minFeature`         | 0.8                             | mm, the narrowest glass worth printing                     |
 
-| `buildStainedGlass` | default     |                                                         |
-| ------------------- | ----------- | ------------------------------------------------------- |
-| `thickness`         | 1.6         | mm of glass                                             |
-| `letterHeight`      | `thickness` | raise it and the letters stand proud                    |
-| `leadHeight`        | `thickness` | lower it and the glass stands proud                     |
-| `bridge`            | true        | run a lead line out of any piece that surrounds another |
+| `buildStainedGlass` | default     |                                                          |
+| ------------------- | ----------- | -------------------------------------------------------- |
+| `thickness`         | 1.6         | mm of glass                                              |
+| `letterHeight`      | `thickness` | raise it and the letters stand proud                     |
+| `leadHeight`        | `thickness` | lower it and the glass stands proud                      |
+| `bridge`            | true        | run a lead line out of any piece that surrounds another  |
+| `mount`             | `"none"`    | `"loops"` or `"stand"`                                   |
+| `diagnostics`       | false       | return `cleanup`: the glass minimum-feature cleanup took |
+
+Without a `height`, a rectangle with no text is a third as high as it is
+wide, an oval 0.7 × the width and an arch 0.8 × (1.25 × with no text). A
+round panel is as high as it is wide, whatever `height` says.
 
 Print it the way the original was printed: one wall, 100% aligned
 rectilinear infill, translucent PETG for the glass.

@@ -1,15 +1,12 @@
-import type { MultiPolygon, Pair } from "polygon-clipping";
-
 import {
-  DEFAULT_PART_OPTIONS,
   buildColorMeshes,
   centerOnPlate,
-  polysFromMultiPolygon,
   type ColorMesh,
   type SolidPart,
   type Vec2,
 } from "../solids.js";
 import {
+  areaOf,
   boundsOf,
   grow,
   overlap,
@@ -25,12 +22,31 @@ import {
   unite,
   type Region,
   type RegionPoly,
-} from "./clip.js";
+} from "../shared/clip.js";
+import { panelOutline } from "../shared/panelShape.js";
+import { pathData, regionPart } from "../shared/parts.js";
 import { parseDesign, type DesignRegion } from "./design.js";
 import { letterJoins } from "./joins.js";
 import type { Box, StainedGlassLayout, StainedGlassWarning } from "./layout.js";
 
+/**
+ * How the panel hangs or stands:
+ *
+ * - `"loops"`: rings of lead on the top edge to hang it by, a 4 mm hole in
+ *   each. Two on a rectangle, one at the top of any other shape.
+ * - `"stand"`: two slotted feet, printed on their sides beside the panel
+ *   in the lead's color, that it stands in. A rectangle or an arch only,
+ *   since the others have no flat bottom.
+ */
+export type StainedGlassMount = "none" | "loops" | "stand";
+
+const MOUNTS: readonly StainedGlassMount[] = ["none", "loops", "stand"];
+
 export type StainedGlassOptions = {
+  /** Default `"none"`. Changes no glass, so it can be switched freely. */
+  mount?: StainedGlassMount;
+  /** Include the areas simplified or removed by minimum-feature cleanup. */
+  diagnostics?: boolean;
   /** Height of the glass, mm. Default 1.6. */
   thickness?: number;
   /** Height of the letters' glass, to stand them proud. Default `thickness`. */
@@ -69,6 +85,7 @@ export type StainedGlass = {
   meshes: ColorMesh[];
   /** The finished panel as a flat SVG in millimetres: one path per color. */
   svg: string;
+  /** The panel, loops included; a stand's feet are not. */
   size: { width: number; height: number; thickness: number };
   pieces: StainedGlassPiece[];
   stats: {
@@ -84,6 +101,11 @@ export type StainedGlass = {
     bridged: number;
   };
   warnings: StainedGlassWarning[];
+  /**
+   * With `diagnostics`: the glass that minimum-feature cleanup simplified
+   * or removed, as an SVG path in panel millimetres, clipped to the panel.
+   */
+  cleanup?: { path: string; area: number };
 };
 
 const height = (
@@ -123,24 +145,6 @@ const colorDistance = (a: string, b: string): number => {
 };
 
 const n3 = (n: number) => String(Math.round(n * 10000) / 10000);
-
-const pathData = (polys: RegionPoly[]): string =>
-  polys
-    .flatMap((poly) => [poly.outline, ...poly.holes])
-    .map(
-      (path) =>
-        `M${pointsOf(path)
-          .map((p) => `${n3(p.x)} ${n3(p.y)}`)
-          .join("L")}Z`,
-    )
-    .join("");
-
-const toMultiPolygon = (polys: RegionPoly[]): MultiPolygon =>
-  polys.map((poly) =>
-    [poly.outline, ...poly.holes].map((path) =>
-      pointsOf(path).map((p) => [p.x, p.y] as Pair),
-    ),
-  );
 
 /** The two closest corners of two paths, one from each. */
 const closestPair = (a: Vec2[], b: Vec2[]): [Vec2, Vec2] => {
@@ -184,7 +188,12 @@ export function buildStainedGlass(
   const thickness = height(options.thickness, 1.6, "thickness");
   const letterHeight = height(options.letterHeight, thickness, "letterHeight");
   const leadHeight = height(options.leadHeight, thickness, "leadHeight");
+  const mount = options.mount ?? "none";
+  if (!MOUNTS.includes(mount)) {
+    throw new RangeError(`mount must be one of ${MOUNTS.join(", ")}`);
+  }
   const { width: W, height: H } = layout.size;
+  const rect = layout.shape === "rect";
   const lead = layout.leadWidth;
   const half = lead / 2;
   const feature = layout.minFeature;
@@ -210,12 +219,14 @@ export function buildStainedGlass(
   // Where each group's glass may be, exactly. Every zone's edge is an edge
   // of the finished glass, with lead beyond it: the frame outside the
   // glass area, one lead around the band, one lead around every letter.
-  const inner = rectRegion(
-    layout.frameWidth,
-    layout.frameWidth,
-    W - layout.frameWidth,
-    H - layout.frameWidth,
-  );
+  const inner = rect
+    ? rectRegion(
+        layout.frameWidth,
+        layout.frameWidth,
+        W - layout.frameWidth,
+        H - layout.frameWidth,
+      )
+    : regionOf([layout.glassOutline], limit);
   // The letters as the font drew them. Nothing here grows an outline and
   // shrinks it back: that closes every gap narrower than the lead, which
   // fills the eye of an "e" and the bends of an "s" with glass.
@@ -227,15 +238,32 @@ export function buildStainedGlass(
   const bandBox = b
     ? overlap(rectRegion(b.x, b.y, b.x + b.width, b.y + b.height), inner)
     : [];
+  // One zone per line of text, so the lead between two lines is left alone
+  const lineBoxes = (b && layout.lines.length > 1 ? layout.lines : b ? [b] : [])
+    .map((line) =>
+      overlap(
+        rectRegion(line.x, line.y, line.x + line.width, line.y + line.height),
+        inner,
+      ),
+    )
+    .filter((line) => line.length > 0);
   const zones: Record<DesignRegion, Region[]> = {
     // One zone per letter, so two letters set tight never share a piece
     letters: ink,
-    band: bandBox.length ? [subtract(bandBox, leaded)] : [],
+    band: bandBox.length
+      ? lineBoxes.length > 1
+        ? lineBoxes.map((line) => subtract(line, leaded))
+        : [subtract(bandBox, leaded)]
+      : [],
     background: [
       subtract(inner, bandBox.length ? grow(bandBox, lead, true) : leaded),
     ],
   };
 
+  let cleanup: Region = [];
+  const recordCleanup = (region: Region) => {
+    if (options.diagnostics) cleanup = unite(cleanup, region);
+  };
   let leadPaint = 0;
   let dropped = 0;
   let bridged = 0;
@@ -297,6 +325,7 @@ export function buildStainedGlass(
       // A fleck too small to leave any glass would still punch a hole in
       // whatever it was painted on, and print as a blob of lead. Leave it out.
       if (grow(painted, -(half + feature / 2)).length === 0) {
+        recordCleanup(overlap(painted, zones[region].reduce(unite, [])));
         dropped++;
         continue;
       }
@@ -352,11 +381,18 @@ export function buildStainedGlass(
     const polys = polygonsOf(
       exact ? overlap(region, grow(opened, feature / 2)) : opened,
     );
-    return polys.map(tidy).filter((p): p is RegionPoly => p !== null);
+    const finished = polys.map(tidy).filter((p): p is RegionPoly => p !== null);
+    if (options.diagnostics) {
+      recordCleanup(
+        subtract(region, finished.map(polyRegion).reduce(unite, [])),
+      );
+    }
+    return finished;
   };
   const keep = (source: Raw, polys: RegionPoly[]) => {
     for (const poly of polys) {
       if (polyArea(poly) < minArea) {
+        recordCleanup(polyRegion(poly));
         dropped++;
         continue;
       }
@@ -442,26 +478,50 @@ export function buildStainedGlass(
 
   // Lead is everything that isn't glass: the frame, and a line of exactly
   // one lead width wherever two pieces met.
-  const panel = rectRegion(0, 0, W, H);
+  const panel = rect
+    ? rectRegion(0, 0, W, H)
+    : regionOf([layout.outline], limit);
   let allGlass: Region = [];
   for (const piece of pieces)
     allGlass = unite(allGlass, polyRegion(piece.poly));
-  const leadPolys = polygonsOf(subtract(panel, allGlass));
+  let leadPolys = polygonsOf(subtract(panel, allGlass));
   const leadArea = leadPolys.reduce((sum, p) => sum + polyArea(p), 0);
-  const leadFraction = leadArea / (W * H);
+  // A rectangle's area as 0.4.0 worked it out, to the last bit
+  const leadFraction = leadArea / (rect ? W * H : areaOf(panel));
+
+  // Loops are lead, joined to the frame: rings on the top edge, their
+  // holes clear of it, with at least LOOP_WALL of lead under each hole.
+  const loops = mount === "loops" ? loopsFor(layout) : null;
+  if (loops) {
+    leadPolys = polygonsOf(
+      subtract(unite(panel, loops.rings), unite(allGlass, loops.holes)),
+    );
+  }
+  const top = loops ? loops.top : 0;
+
+  // The stand's feet: printed beside the panel in the lead's color
+  let feet: RegionPoly[] = [];
+  const mountWarnings: StainedGlassWarning[] = [];
+  if (mount === "stand") {
+    if (layout.shape === "round" || layout.shape === "oval") {
+      mountWarnings.push({
+        code: "stand-needs-flat-bottom",
+        message: `A${layout.shape === "oval" ? "n oval" : " round"} panel has no flat edge to stand on, so no stand was made. Hang it from a loop instead.`,
+      });
+    } else {
+      feet = feetFor(layout, leadHeight);
+      if (layout.frameWidth < 3) {
+        mountWarnings.push({
+          code: "shallow-stand",
+          message: `The frame is ${layout.frameWidth} mm wide, so the stand's slots are only that deep and the panel may lean. A frame of 3 mm or more stands better.`,
+        });
+      }
+    }
+  }
 
   // Parts: lead first so it takes filament slot 1, then glass in palette order.
-  const eps = 1e-3;
-  const partsFor = (
-    polys: RegionPoly[],
-    color: string,
-    depth: number,
-  ): SolidPart => ({
-    color,
-    polys: polysFromMultiPolygon(toMultiPolygon(polys), eps),
-    options: { ...DEFAULT_PART_OPTIONS, extrudeDepth: depth },
-  });
-  const parts: SolidPart[] = [partsFor(leadPolys, leadColor, leadHeight)];
+  const parts: SolidPart[] = [regionPart(leadPolys, leadColor, leadHeight)];
+  if (feet.length) parts.push(regionPart(feet, leadColor, FOOT_LENGTH));
   const unused: string[] = [];
   for (const color of glass) {
     const mine = pieces.filter((p) => p.color === color);
@@ -473,8 +533,8 @@ export function buildStainedGlass(
       .filter((p) => p.region === "letters")
       .map((p) => p.poly);
     const rest = mine.filter((p) => p.region !== "letters").map((p) => p.poly);
-    if (rest.length) parts.push(partsFor(rest, color, thickness));
-    if (letters.length) parts.push(partsFor(letters, color, letterHeight));
+    if (rest.length) parts.push(regionPart(rest, color, thickness));
+    if (letters.length) parts.push(regionPart(letters, color, letterHeight));
   }
   const meshes = centerOnPlate(buildColorMeshes(parts));
   for (const mesh of meshes) {
@@ -495,7 +555,7 @@ export function buildStainedGlass(
         `<path fill="${color}" fill-rule="evenodd" d="${pathData(mine)}"/>`,
       );
   }
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n3(W)} ${n3(H)}" width="${n3(W)}mm" height="${n3(H)}mm">${fills.join("")}</svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${top ? n3(-top) : 0} ${n3(W)} ${n3(H + top)}" width="${n3(W)}mm" height="${n3(H + top)}mm">${fills.join("")}</svg>`;
 
   const count = (region: DesignRegion) =>
     pieces.filter((p) => p.region === region).length;
@@ -552,12 +612,25 @@ export function buildStainedGlass(
     });
   }
 
+  warnings.push(...mountWarnings);
+
+  const cleanupPolys = options.diagnostics
+    ? polygonsOf(overlap(cleanup, panel))
+    : [];
   return {
+    ...(options.diagnostics
+      ? {
+          cleanup: {
+            path: pathData(cleanupPolys),
+            area: cleanupPolys.reduce((sum, poly) => sum + polyArea(poly), 0),
+          },
+        }
+      : {}),
     meshes,
     svg,
     size: {
       width: W,
-      height: H,
+      height: H + top,
       thickness: Math.max(thickness, letterHeight, leadHeight),
     },
     pieces: pieces.map((p) => {
@@ -579,4 +652,79 @@ export function buildStainedGlass(
     },
     warnings,
   };
+}
+
+/** Loop hole diameter, the lead round it, and the least lead under the hole, mm. */
+const LOOP_HOLE = 4;
+const LOOP_WALL = 2.4;
+
+/** Rings to hang a panel by, and their holes, in panel millimetres. */
+function loopsFor(layout: StainedGlassLayout): {
+  rings: Region;
+  holes: Region;
+  /** How far the loops rise above the panel's top edge. */
+  top: number;
+} {
+  const { width: W } = layout.size;
+  const r = LOOP_HOLE / 2;
+  const outer = r + LOOP_WALL;
+  // The hole sits on the panel's edge, or higher if the frame is too
+  // narrow to leave LOOP_WALL of lead under it
+  const cy = -(r + Math.max(0, LOOP_WALL - layout.frameWidth));
+  const xs = layout.shape === "rect" ? [outer, W - outer] : [W / 2];
+  const disc = (x: number, radius: number) =>
+    regionOf(
+      [
+        panelOutline("round", 2 * radius, 2 * radius).map((p) => ({
+          x: p.x - radius + x,
+          y: p.y - radius + cy,
+        })),
+      ],
+      1e5,
+    );
+  return {
+    rings: xs.map((x) => disc(x, outer)).reduce(unite, []),
+    holes: xs.map((x) => disc(x, r)).reduce(unite, []),
+    top: outer - cy,
+  };
+}
+
+/** How long each foot is, along the panel's bottom edge: its print height, mm. */
+const FOOT_LENGTH = 12;
+/** Lead each side of the slot, solid under it, and the gap below the panel, mm. */
+const FOOT_WALL = 4;
+const FOOT_BASE = 8;
+const FOOT_GAP = 6;
+/** How much wider the slot is than the lead it holds, mm. */
+const SLOT_PLAY = 0.3;
+
+/**
+ * Two feet for a panel to stand in, as they lie printed on their sides:
+ * the profile of each, a wide base with a slotted block on it, set below
+ * the panel. Every wall is vertical as printed, so nothing overhangs.
+ */
+function feetFor(layout: StainedGlassLayout, leadHeight: number): RegionPoly[] {
+  const { width: W, height: H } = layout.size;
+  const base = Math.max(30, 0.3 * H);
+  const slot = leadHeight + SLOT_PLAY;
+  const depth = Math.min(6, layout.frameWidth);
+  const block = slot + 2 * FOOT_WALL;
+  const tall = FOOT_BASE + depth;
+  const y0 = H + FOOT_GAP;
+  const foot = (x0: number): Region => {
+    const mid = x0 + base / 2;
+    const body = unite(
+      rectRegion(x0, y0 + depth, x0 + base, y0 + tall),
+      rectRegion(mid - block / 2, y0, mid + block / 2, y0 + depth),
+    );
+    return subtract(
+      body,
+      rectRegion(mid - slot / 2, y0 - 1, mid + slot / 2, y0 + depth),
+    );
+  };
+  const region = unite(
+    foot(W / 2 - FOOT_GAP / 2 - base),
+    foot(W / 2 + FOOT_GAP / 2),
+  );
+  return polygonsOf(region);
 }

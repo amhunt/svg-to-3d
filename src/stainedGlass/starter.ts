@@ -10,8 +10,16 @@ import {
   regionOf,
   subtract,
   type Region,
-} from "./clip.js";
-import { insideRings } from "./joins.js";
+} from "../shared/clip.js";
+import { random } from "../shared/random.js";
+import {
+  alongRing,
+  boundsOfRings,
+  insideRings,
+  nearestOnRing,
+  ringFromTop,
+  ringLength,
+} from "../shared/rings.js";
 import type { Box, StainedGlassLayout } from "./layout.js";
 
 /**
@@ -34,18 +42,6 @@ export const STARTER_STYLES: readonly StarterStyle[] = [
   "shards",
   "halo",
 ];
-
-/** mulberry32: small, fast, and the same numbers on every machine. */
-const random = (seed: number) => {
-  let a = seed >>> 0 || 1;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-};
 
 const n2 = (n: number) => String(Math.round(n * 100) / 100);
 
@@ -265,7 +261,7 @@ class Cutter {
     const found: Vec2[] = [];
     let was: boolean | null = null;
     // Walk the line in short steps, near the region only
-    const [x0, y0, x1, y1] = bounds(rings);
+    const [x0, y0, x1, y1] = boundsOfRings(rings);
     const pad = this.lead * 2;
     for (let i = 0; i + 1 < line.length; i++) {
       const a = line[i];
@@ -345,22 +341,6 @@ class Cutter {
   }
 }
 
-const bounds = (rings: Vec2[][]): [number, number, number, number] => {
-  let x0 = Infinity,
-    y0 = Infinity,
-    x1 = -Infinity,
-    y1 = -Infinity;
-  for (const ring of rings) {
-    for (const p of ring) {
-      x0 = Math.min(x0, p.x);
-      y0 = Math.min(y0, p.y);
-      x1 = Math.max(x1, p.x);
-      y1 = Math.max(y1, p.y);
-    }
-  }
-  return [x0, y0, x1, y1];
-};
-
 const corners = (b: Box): Vec2[] => [
   { x: b.x, y: b.y },
   { x: b.x + b.width, y: b.y },
@@ -434,7 +414,7 @@ function subdivide(
 
 /** Which pieces share an edge, as lists of indexes. */
 function neighbours(pieces: Piece[], lead: number): number[][] {
-  const boxes = pieces.map((p) => bounds(p.region.map(pointsOf)));
+  const boxes = pieces.map((p) => boundsOfRings(p.region.map(pointsOf)));
   const grown = pieces.map((p) => grow(p.region, lead * 0.3));
   const out: number[][] = pieces.map(() => []);
   for (let i = 0; i < pieces.length; i++) {
@@ -552,9 +532,16 @@ export function starterStainedGlass(
 
   const inner = layout.inner;
   const limit = 4 * Math.max(W, H);
+  // A round, oval or arched panel: the glass is the shape inside the frame
+  // rather than the box round it
+  const curved = layout.shape !== "rect";
   const target = Math.max(2, layout.targets.background);
-  const innerArea =
-    inner.width * inner.height - (band ? band.width * band.height : 0);
+  const insideBox = curved
+    ? regionOf([layout.glassOutline], limit)
+    : boxRegion(inner);
+  const innerArea = curved
+    ? areaOf(insideBox) - (band ? band.width * band.height : 0)
+    : inner.width * inner.height - (band ? band.width * band.height : 0);
   const typical = innerArea / target;
   const cutter = new Cutter(
     lead,
@@ -562,14 +549,21 @@ export function starterStainedGlass(
     Math.max(9 * lead * lead, typical * 0.22),
     Math.max(2.5 * lead, Math.min(4 * lead, Math.sqrt(typical) * 0.35)),
   );
-  const insideBox = boxRegion(inner);
   const field = band ? subtract(insideBox, boxRegion(band)) : insideBox;
-  cutter.junctions.push(...corners(inner));
+  // Where the frame turns a corner, lead lines already meet
+  if (!curved) cutter.junctions.push(...corners(inner));
+  else if (layout.shape === "arched")
+    cutter.junctions.push(...corners(inner).slice(2));
   if (band) cutter.junctions.push(...corners(band));
+  // The edge of the glass, from the top middle clockwise
+  const rim = curved
+    ? ringFromTop(layout.glassOutline, inner.x + inner.width / 2)
+    : [];
+  const rimLength = ringLength(rim);
 
   let pieces: Piece[];
   if (style === "shards") pieces = shards();
-  else if (style === "border") pieces = border();
+  else if (style === "border") pieces = curved ? curvedBorder() : border();
   else pieces = halo();
 
   /** The word's box carried out to the frame, then curved cuts. */
@@ -773,6 +767,109 @@ export function starterStainedGlass(
     return out;
   }
 
+  /**
+   * `border` for a panel with a curved edge: a rim of glass following the
+   * frame, cut square to it into equal lengths, and the field inside it
+   * mitred at 45° from the word's corners. Drawn on the left and mirrored.
+   */
+  function curvedBorder(): Piece[] {
+    const centre = inner.x + inner.width / 2;
+    const out: Piece[] = [];
+    const left = rectRegion(
+      inner.x - 1,
+      inner.y - 1,
+      centre,
+      inner.y + inner.height + 1,
+    );
+    // The rim: as wide as a rectangle's border strip, narrowed until the
+    // field inside it still clears the word, and left out once too narrow
+    const clearance = band ? grow(boxRegion(band), 3.5 * lead, true) : [];
+    let strip = Math.min(inner.width, inner.height) * 0.12;
+    let fieldRegion: Region = insideBox;
+    for (; strip >= 3.2 * lead; strip *= 0.85) {
+      const inside = grow(insideBox, -strip);
+      if (areaOf(subtract(clearance, inside)) < 1e-6) {
+        fieldRegion = inside;
+        break;
+      }
+    }
+    if (strip >= 3.2 * lead) {
+      const rimRegion = subtract(insideBox, fieldRegion);
+      const inside = polygonsOf(fieldRegion).map((p) => pointsOf(p.outline));
+      const innerRing = inside.length ? inside[0] : rim;
+      // An even number of lengths, so the two halves match
+      let n = Math.max(4, Math.round(rimLength / (strip * 2.6)));
+      if (n % 2) n++;
+      const stripA = extra[0] ?? bandColor;
+      const stripB = extra[1] ?? ground;
+      for (let i = 0; i < n; i++) {
+        // Each length is cut square to the frame: from the rim's outer
+        // edge to the nearest point of its inner edge
+        const feet: Vec2[] = [];
+        const tips: Vec2[] = [];
+        for (let q = 0; q <= 12; q++) {
+          const p = alongRing(rim, rimLength, (i + q / 12) / n);
+          const f = nearestOnRing(innerRing, p);
+          feet.push(f);
+          const dx = p.x - f.x;
+          const dy = p.y - f.y;
+          const l = Math.hypot(dx, dy) || 1;
+          tips.push({ x: p.x + (dx / l) * 10, y: p.y + (dy / l) * 10 });
+        }
+        cutter.junctions.push(feet[0]);
+        const wedge = regionOf([[...feet, ...tips.reverse()]], limit);
+        for (const poly of polygonsOf(overlap(rimRegion, wedge))) {
+          const region = polyRegion(poly);
+          if (areaOf(region) < 4 * lead * lead) continue;
+          out.push({
+            region,
+            fixed: true,
+            color: i % 2 === 0 ? stripA : stripB,
+          });
+        }
+      }
+    }
+    // The field, mitred from the word's corners at 45°: four areas like a
+    // picture frame round the word. Left half only.
+    let regions: Region[];
+    if (band) {
+      const field = subtract(fieldRegion, boxRegion(band));
+      const w = corners(band);
+      const out45 = [
+        { x: -1, y: -1 },
+        { x: 1, y: -1 },
+        { x: 1, y: 1 },
+        { x: -1, y: 1 },
+      ];
+      const far = (k: number): Vec2 => ({
+        x: w[k].x + out45[k].x * limit,
+        y: w[k].y + out45[k].y * limit,
+      });
+      regions = [0, 1, 2, 3]
+        .map((k) =>
+          regionOf([[w[k], far(k), far((k + 1) % 4), w[(k + 1) % 4]]], limit),
+        )
+        .flatMap((r) =>
+          polygonsOf(overlap(overlap(r, field), left)).map(polyRegion),
+        )
+        .filter((r) => areaOf(r) > 4 * lead * lead);
+    } else {
+      regions = [overlap(fieldRegion, left)];
+    }
+    const half: Piece[] = regions.map((region) => ({ region }));
+    const fieldTarget = Math.max(regions.length * 3, Math.round(target * 0.7));
+    subdivide(half, Math.ceil(fieldTarget / 2), cutter, rand, {
+      bow: 0,
+      jitter: 0.25,
+    });
+    colorPieces(half, ground, accents, 0.25, lead, rand);
+    for (const p of half) {
+      out.push(p);
+      out.push({ region: mirror(p.region, centre), color: p.color });
+    }
+    return out;
+  }
+
   /** Rings round the word, each cut into rays, symmetrical about the middle. */
   function halo(): Piece[] {
     const middle = band
@@ -802,7 +899,7 @@ export function starterStainedGlass(
     if (lights.length === 0) lights.push(ground);
     // How far the frame's farthest corner is from the core
     const reach = Math.max(
-      ...corners(inner).map((c) =>
+      ...(curved ? rim : corners(inner)).map((c) =>
         band
           ? Math.hypot(
               Math.max(0, Math.abs(c.x - middle.x) - band.width / 2),
@@ -824,6 +921,7 @@ export function starterStainedGlass(
     // Ray ends spaced evenly round the frame, from the top middle clockwise
     const perimeter = 2 * (inner.width + inner.height);
     const atPerimeter = (u: number): Vec2 => {
+      if (curved) return alongRing(rim, rimLength, u);
       let t =
         (((inner.width / 2 + u * perimeter) % perimeter) + perimeter) %
         perimeter;
@@ -836,6 +934,15 @@ export function starterStainedGlass(
       t -= inner.width;
       return { x: inner.x, y: inner.y + inner.height - t };
     };
+    // Two lines of text leave lead across the middle of the word, right
+    // where the rays from the middle of each side would land. Ease those
+    // rays down a little, the same on both sides, so the two lead lines
+    // meet the word apart instead of almost in line.
+    const shift =
+      band && layout.lines.length > 1
+        ? (2 * lead) / (curved ? rimLength : perimeter)
+        : 0;
+    const warp = (u: number) => u + shift * Math.sin(2 * Math.PI * u);
     const areas = annuli.map(areaOf);
     annuli.forEach((annulus, k) => {
       if (areas[k] < 4 * lead * lead) return;
@@ -875,7 +982,7 @@ export function starterStainedGlass(
         const feet: Vec2[] = [];
         const tips: Vec2[] = [];
         for (let q = 0; q <= 12; q++) {
-          const p = atPerimeter(u0 + ((u1 - u0) * q) / 12);
+          const p = atPerimeter(warp(u0 + ((u1 - u0) * q) / 12));
           const f = foot(p);
           feet.push(f);
           // Well past the frame, so the wedge covers it

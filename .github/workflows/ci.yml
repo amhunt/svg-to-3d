@@ -83,6 +83,7 @@ jobs:
               [root, "buildStainedGlass"],
               [glass, "layoutStainedGlass"],
               [glass, "exportToThreeMf"],
+              [glass, "parseDesign"],
               [prompt, "stainedGlassPrompt"],
             ]) {
               if (typeof entry[name] !== "function") {
