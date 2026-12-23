@@ -84,7 +84,7 @@ A few things that are helpful to know:
 - `analysis.colors` lists the colors as `#rrggbb`, in the order they first appear. Use these as the keys for your options.
 - `"parts"` keeps the colors together as one object. `"objects"` lays them out in a row instead, so you can print them separately and glue them together.
 - Each mesh is `{ color, vertices, triangles, nonManifoldEdges, bevelFallbacks }`. The vertices are in mm with Y up, so they'll work in three.js as they are.
-- Chamfers skip any edge that touches a color of the same thickness, so those stay flush. If a chamfer doesn't fit, that shape usually gets a square edge and is counted in `bevelFallbacks`. Leave them off for tiny dots, since those can be missed.
+- Chamfers skip any edge that touches a color of the same thickness, so those stay flush. If a chamfer doesn't fit, that shape gets a square edge and is counted in `bevelFallbacks`.
 
 ## Stained glass signs
 
@@ -162,7 +162,7 @@ The pieces can be small, so keep them away from children under 3.
 ## What it doesn't do yet
 
 - **Strokes and `<text>`:** convert these to filled paths in your drawing app first.
-- **Gradients, patterns and opacity:** a gradient becomes its first color (or is skipped, if its `id` has a capital letter), patterns are skipped, and see-through colors print solid.
+- **Gradients, patterns and opacity:** a gradient becomes its first color, patterns are skipped, and see-through colors print solid.
 - **Clip paths and masks:** these are ignored.
 - **STL files:** 3MF is the only format it writes for now.
 - **Other slicers:** I've tested the files in Bambu Studio and OrcaSlicer, but not in PrusaSlicer or Cura.
