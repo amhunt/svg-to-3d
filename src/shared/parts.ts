@@ -1,14 +1,13 @@
 // Clipper regions out to the formats downstream code reads: SVG path data
 // and extrudable parts.
 
-import type { MultiPolygon, Pair } from "polygon-clipping";
-
 import {
   DEFAULT_PART_OPTIONS,
-  polysFromMultiPolygon,
+  fromRings,
+  type CleanPoly,
   type SolidPart,
 } from "../solids.js";
-import { pointsOf, type RegionPoly } from "./clip.js";
+import { pointsOf, polyRegion, type RegionPoly } from "./clip.js";
 
 const n3 = (n: number) => String(Math.round(n * 10000) / 10000);
 
@@ -24,12 +23,15 @@ export const pathData = (polys: RegionPoly[]): string =>
     )
     .join("");
 
-export const toMultiPolygon = (polys: RegionPoly[]): MultiPolygon =>
-  polys.map((poly) =>
-    [poly.outline, ...poly.holes].map((path) =>
-      pointsOf(path).map((p) => [p.x, p.y] as Pair),
-    ),
-  );
+/** Clipper polygons as ones the mesh builder can take. */
+export const cleanPolys = (
+  polys: RegionPoly[],
+  eps = 1e-3,
+  erode?: number,
+): CleanPoly[] =>
+  polys
+    .map((poly) => fromRings(polyRegion(poly).map(pointsOf), eps, erode))
+    .filter((poly) => poly !== null);
 
 /** Polygons as one part of `color`, extruded `depth` mm with square edges. */
 export const regionPart = (
@@ -38,6 +40,6 @@ export const regionPart = (
   depth: number,
 ): SolidPart => ({
   color,
-  polys: polysFromMultiPolygon(toMultiPolygon(polys), 1e-3),
+  polys: cleanPolys(polys),
   options: { ...DEFAULT_PART_OPTIONS, extrudeDepth: depth },
 });

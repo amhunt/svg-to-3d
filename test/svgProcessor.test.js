@@ -390,6 +390,199 @@ test("a color painted over completely has no part", () => {
   );
 });
 
+test("a corner radius that's too big is clamped, like browsers do", () => {
+  const rect = (attrs, size = 'width="40" height="10"') =>
+    build(svg(`<rect x="10" y="20" ${size} ${attrs}/>`))[0];
+  const ellipse = Math.PI * 20 * 5 * 2;
+  const pill = (30 * 10 + Math.PI * 25) * 2;
+  const cases = {
+    // rx and ry are clamped on their own, so this is a full ellipse.
+    'rx="999"': ellipse,
+    'rx="50%" ry="50%"': ellipse,
+    'rx="5"': pill,
+    'rx="5" ry="999"': pill,
+    'ry="5" rx="auto"': pill,
+    'rx="5" ry="-1"': pill,
+    'rx="5%"': pill,
+    // With no radius on one of the sides there's no rounding.
+    'rx="0" ry="999"': 40 * 10 * 2,
+  };
+  for (const [attrs, volume] of Object.entries(cases)) {
+    const mesh = rect(attrs);
+    const b = bounds(mesh);
+    assert.equal(unpairedEdges(mesh), 0, attrs);
+    assert.ok(near(b.max[0] - b.min[0], 40, 2e-3), attrs);
+    assert.ok(near(b.max[2] - b.min[2], 10, 2e-3), attrs);
+    assert.ok(near(signedVolume(mesh), volume, volume * 5e-3), attrs);
+  }
+  // Physical units, at the 90 pixels to an inch the loader reads them as.
+  const mm = rect('rx="99mm"', 'width="20mm" height="20mm"');
+  const side = (20 * 90) / 25.4;
+  const disc = Math.PI * (side / 2) ** 2 * 2;
+  assert.ok(near(signedVolume(mm), disc, disc * 5e-3));
+});
+
+test("a rect sized in percentages fills that much of the drawing", () => {
+  const size = (root, attrs) => {
+    const [mesh] = build(
+      `<svg xmlns="http://www.w3.org/2000/svg" ${root}><rect ${attrs}/></svg>`,
+    );
+    assert.equal(unpairedEdges(mesh), 0);
+    const b = bounds(mesh);
+    return [b.max[0] - b.min[0], b.max[2] - b.min[2]].map(Math.round);
+  };
+  const all = 'width="100%" height="100%"';
+  assert.deepEqual(size('viewBox="0 0 200 60"', all), [200, 60]);
+  assert.deepEqual(size('viewBox="0 0 200 60"', `${all} rx="999"`), [200, 60]);
+  assert.deepEqual(size('width="80" height="40"', all), [80, 40]);
+});
+
+test("a percentage is measured against the nearest viewBox, or the page in mm", () => {
+  const width = (text, scale = 1) => {
+    const b = bounds(build(text, {}, scale)[0]);
+    return b.max[0] - b.min[0];
+  };
+  const all = '<rect width="100%" height="100%"/>';
+  const symbol = `<symbol id="s" viewBox="0 0 24 24">${all}</symbol><use href="#s" width="24" height="24"/>`;
+  assert.ok(near(width(svg(symbol)), 24, 5e-3));
+  const page = `<svg xmlns="http://www.w3.org/2000/svg" width="50mm" height="50mm">${all}</svg>`;
+  const { mmPerUnit } = analyzeSvg(page).document;
+  assert.ok(near(width(page, mmPerUnit), 50, 5e-3));
+});
+
+test("a size in style wins over the attribute, unless it can't be read", () => {
+  const area = (style) => {
+    const [mesh] = build(
+      svg(`<rect width="40" height="20" style="${style}"/>`),
+    );
+    assert.ok(mesh, style);
+    return Math.round(signedVolume(mesh) / 2);
+  };
+  assert.equal(area("width: 30px"), 600);
+  assert.equal(area("width: 30px !important"), 600);
+  assert.equal(area("width: calc(10px + 5px)"), 800);
+  assert.equal(area("width: var(--w)"), 800);
+});
+
+test("a shape with no real coordinates doesn't take the rest with it", () => {
+  for (const broken of [
+    '<ellipse cx="50" cy="50" rx="10" ry="auto" fill="#00f"/>',
+    '<circle cx="5" cy="5" r="NaN" fill="#f00"/>',
+    '<rect x="1e999" width="10" height="5" fill="#00f"/>',
+  ]) {
+    const meshes = build(
+      svg(`${broken}<rect width="50" height="50" fill="#f00"/>`),
+    );
+    assert.equal(meshes.length, 1, broken);
+    assert.ok(near(signedVolume(meshes[0]), 5000, 1), broken);
+  }
+});
+
+/** A closed mesh of `d`, 2 mm deep, and the area it covers. */
+function areaOfPath(d, attrs = "") {
+  const [mesh] = build(svg(`<path d="${d}" ${attrs}/>`));
+  assert.ok(mesh, d);
+  assert.equal(unpairedEdges(mesh), 0, d);
+  return signedVolume(mesh) / 2;
+}
+const EVEN_ODD = 'fill-rule="evenodd"';
+
+test("a shape that crosses itself comes out closed, by its fill rule", () => {
+  // Drawn point to point, a five-pointed star crosses itself 5 times.
+  const R = 45;
+  const points = [0, 2, 4, 1, 3].map((i) => {
+    const angle = (i * 2 * Math.PI) / 5;
+    return `${50 + R * Math.sin(angle)} ${50 - R * Math.cos(angle)}`;
+  });
+  const star = `M${points.join("L")}Z`;
+  const deg = Math.PI / 180;
+  const inner = (R * Math.cos(72 * deg)) / Math.cos(36 * deg);
+  const whole = 5 * R * inner * Math.sin(36 * deg);
+  const middle = 2.5 * inner ** 2 * Math.sin(72 * deg);
+  assert.ok(near(areaOfPath(star), whole, 0.5));
+  assert.ok(near(areaOfPath(star, EVEN_ODD), whole - middle, 0.5));
+  // Drawn over itself, it's the same shape.
+  assert.ok(near(areaOfPath(star.repeat(3)), whole, 0.5));
+});
+
+test("both halves of a bow tie are solid", () => {
+  const even = "M10 10L30 30V10L10 30Z";
+  assert.ok(near(areaOfPath(even), 200, 0.2));
+  assert.ok(near(areaOfPath(even, EVEN_ODD), 200, 0.2));
+  assert.ok(near(areaOfPath("M10 10L20 20L30 30V10L20 20L10 30Z"), 200, 0.2));
+});
+
+test("a shape that crosses itself doesn't cut into what it's painted over", () => {
+  // One half of a bow tie runs backwards. Both halves are on the square.
+  const bowTie = `<path d="M10 10L30 30V10L10 20Z"/>`;
+  const [mesh] = build(svg(`<path d="M0 0H40V40H0Z"/>${bowTie}`));
+  assert.equal(unpairedEdges(mesh), 0);
+  assert.ok(near(signedVolume(mesh), 1600 * 2, 0.5));
+});
+
+test("a hole can touch its outline at a point", () => {
+  const diamond = "M0 0H40V40H0ZM0 20L20 10L30 20L20 30Z";
+  assert.ok(near(areaOfPath(diamond, EVEN_ODD), 1600 - 300, 0.5));
+  // Smallest scribble whose holes used to be pushed across the outline.
+  areaOfPath("M49 46L34 49L42 14L99 68L36 43Z", EVEN_ODD);
+});
+
+test("subpaths that overlap follow the fill rule", () => {
+  const squares = "M0 0H20V20H0ZM10 10H30V30H10Z";
+  assert.ok(near(areaOfPath(squares), 700, 0.3));
+  assert.ok(near(areaOfPath(squares, EVEN_ODD), 600, 0.3));
+});
+
+test("a neck a few microns wide is cut, not pinched shut", () => {
+  // The frame's corner stops just short of the edge of the circle.
+  const meshes = build(
+    svg(
+      `<circle fill="#00ff00" cx="19.06" cy="63.32" r="20.92"/><path fill="#ff0000" fill-rule="evenodd" d="M5 47.89h33.78v33.78h-33.78zM13.45 56.34h16.89v16.89h-16.89z"/>`,
+    ),
+    {},
+    0.3,
+  );
+  assert.equal(meshes.length, 2);
+  for (const mesh of meshes) assert.equal(unpairedEdges(mesh), 0, mesh.color);
+});
+
+test("a corner where two colors nearly meet isn't cut off", () => {
+  const meshes = byColor(
+    build(
+      svg(
+        `<rect fill="#00ff00" x="8.34" y="64.88" width="35.84" height="30.61" rx="1.41"/><rect fill="#0000ff" x="80" y="50" width="30" height="30"/><path fill="#00ff00" fill-rule="evenodd" d="M13.78 98.67L95.51 97.78L35.12 11.96L76.44 66.66Z"/>`,
+      ),
+      {},
+      0.3,
+    ),
+  );
+  assert.ok(near(signedVolume(meshes["#00ff00"]) / 2, 203.6, 0.15));
+});
+
+test("the two sides of a cut neck don't meet again", () => {
+  const d =
+    "M11.076848581433296 12.811984377913177L24.162792414426804 43.961978843435645L16.316666547209024 49.41862605046481L88.76660910900682 35.06292370148003L74.08541915938258 61.32825091481209L20.13847667258233 76.15637474227697Z";
+  assert.ok(near(areaOfPath(d), 1753.63, 0.5));
+});
+
+test("many lines through one point still finish", () => {
+  // These are hard to order around the point, and some libraries never do.
+  const spokes = Array.from({ length: 13 }, (_, i) => {
+    const angle = (i * 7 * Math.PI) / 13;
+    const [x, y] = [40 * Math.cos(angle), 40 * Math.sin(angle)];
+    return `L${50 + x} ${50 + y}L${50 - x} ${50 - y}`;
+  });
+  areaOfPath(`M50 50${spokes.join("")}Z`);
+  areaOfPath(`M50 50${spokes.join("")}Z`, EVEN_ODD);
+});
+
+test("a sliver off to one side doesn't turn a shape inside out", () => {
+  // A disc with a spike that goes out and back, and rounds to a thin triangle.
+  const d =
+    "M80 50L75.98 65L95.1354882 83.5555723L75.98 65L65 75.98L72.3081088 81.3352175L79.6162177 86.6896728L65 75.98L50 80L35 75.98L24.02 65L20 50L24.02 35L35 24.02L50 20L65 24.02L75.98 35Z";
+  assert.ok(near(areaOfPath(d), 2700, 2));
+});
+
 // ---------------------------------------------------------------------------
 // Bevels
 // ---------------------------------------------------------------------------
@@ -464,6 +657,22 @@ test("bevels skip the seams between colors", () => {
     signedVolume(bevelled["#1f3a5f"]) < signedVolume(plain["#1f3a5f"]) - 50,
   );
   for (const m of Object.values(bevelled)) assert.equal(unpairedEdges(m), 0);
+});
+
+test("a sharp point sticking out from under another color keeps its chamfer", () => {
+  const points = Array.from({ length: 24 }, (_, i) => {
+    const angle = (Math.PI * i) / 12;
+    const r = i % 2 ? 18 : 45;
+    return `${50 + r * Math.sin(angle)} ${50 - r * Math.cos(angle)}`;
+  });
+  const star = svg(
+    `<path fill="#ff0000" d="M${points.join("L")}Z"/><circle cx="50" cy="50" r="25" fill="#0000ff"/>`,
+  );
+  const plain = byColor(build(star))["#ff0000"];
+  const bevelled = byColor(build(star, BEVEL))["#ff0000"];
+  assert.equal(bevelled.bevelFallbacks, 0);
+  assert.equal(unpairedEdges(bevelled), 0);
+  assert.ok(signedVolume(bevelled) < signedVolume(plain) * 0.95);
 });
 
 test("a color standing proud of its neighbours gets its top chamfer back", () => {

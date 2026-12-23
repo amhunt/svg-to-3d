@@ -3,7 +3,6 @@
 // that can describe its artwork as polygons can use it.
 
 import earcut from "earcut";
-import type { Ring, Polygon, MultiPolygon } from "polygon-clipping";
 
 export type ColorMesh = {
   /** Canonical `#rrggbb` fill color this part was built from. */
@@ -59,16 +58,6 @@ export function signedArea(pts: Vec2[]): number {
   return a / 2;
 }
 
-export function ringArea(ring: Ring): number {
-  let a = 0;
-  for (let i = 0, n = ring.length; i < n; i++) {
-    const [x1, y1] = ring[i];
-    const [x2, y2] = ring[(i + 1) % n];
-    a += x1 * y2 - x2 * y1;
-  }
-  return Math.abs(a) / 2;
-}
-
 export function ensureWinding(pts: Vec2[], wantCCW: boolean): Vec2[] {
   const isCCW = signedArea(pts) > 0;
   return isCCW === wantCCW ? pts : pts.slice().reverse();
@@ -86,24 +75,6 @@ export function bboxOf(pts: Vec2[]): BBox {
     if (p.y < b.minY) b.minY = p.y;
     if (p.x > b.maxX) b.maxX = p.x;
     if (p.y > b.maxY) b.maxY = p.y;
-  }
-  return b;
-}
-
-export function bboxOfMultiPolygon(mp: MultiPolygon): BBox {
-  const b = {
-    minX: Infinity,
-    minY: Infinity,
-    maxX: -Infinity,
-    maxY: -Infinity,
-  };
-  for (const poly of mp) {
-    for (const [x, y] of poly[0]) {
-      if (x < b.minX) b.minX = x;
-      if (y < b.minY) b.minY = y;
-      if (x > b.maxX) b.maxX = x;
-      if (y > b.maxY) b.maxY = y;
-    }
   }
   return b;
 }
@@ -331,50 +302,32 @@ export const ERODE = 5e-4;
 /** Anything smaller than this (mm²) is a boolean-op sliver, not artwork. */
 export const MIN_AREA = 1e-4;
 
-export function fromRings(poly: Polygon, eps: number): CleanPoly | null {
-  let outline = ensureWinding(
-    cleanPolygon(
-      poly[0].map(([x, y]) => ({ x, y })),
-      eps,
-    ),
-    true,
-  );
+/**
+ * An outline and the holes in it as a polygon the mesh builder can take:
+ * cleaned, wound and eroded. Pass 0 for `erode` if that's been done already.
+ */
+export function fromRings(
+  rings: Vec2[][],
+  eps: number,
+  erode = ERODE,
+): CleanPoly | null {
+  const shrink = (pts: Vec2[]) =>
+    erode ? cleanPolygon(insetPolygon(pts, erode), eps) : pts;
+
+  let outline = ensureWinding(cleanPolygon(rings[0], eps), true);
   if (outline.length < 3) return null;
-  let holes = poly
+  let holes = rings
     .slice(1)
-    .map((r) =>
-      ensureWinding(
-        cleanPolygon(
-          r.map(([x, y]) => ({ x, y })),
-          eps,
-        ),
-        false,
-      ),
-    )
+    .map((r) => ensureWinding(cleanPolygon(r, eps), false))
     .filter((h) => h.length >= 3);
 
-  outline = cleanPolygon(insetPolygon(outline, ERODE), eps);
+  outline = shrink(outline);
   // A sliver thinner than the erosion turns inside out when inset; its walls
   // would then face inward while the caps still face out. Drop it.
   if (outline.length < 3 || signedArea(outline) <= 0) return null;
-  holes = holes
-    .map((h) => cleanPolygon(insetPolygon(h, ERODE), eps))
-    .filter((h) => h.length >= 3 && signedArea(h) < 0);
+  holes = holes.map(shrink).filter((h) => h.length >= 3 && signedArea(h) < 0);
 
   return { outline, holes };
-}
-
-/** Clean, erode and wind every polygon of a MultiPolygon. */
-export function polysFromMultiPolygon(
-  mp: MultiPolygon,
-  eps: number,
-): CleanPoly[] {
-  const result: CleanPoly[] = [];
-  for (const poly of mp) {
-    const cp = fromRings(poly, eps);
-    if (cp) result.push(cp);
-  }
-  return result;
 }
 
 // ===========================================================================
@@ -803,13 +756,14 @@ export function dissolveInternalWalls(triangles: Uint32Array): Uint32Array {
  * span several vertices that belong to the other side's rings — the cap has
  * one long edge while the adjoining geometry is subdivided, leaving the long
  * edge bordered by a single triangle. We split such triangles so the long
- * edge is subdivided at every vertex that lies on it.
+ * edge is subdivided at every vertex that lies on it. Only vertices with an
+ * unmatched edge of their own count, since another ring can pass within a
+ * micron without being part of the seam.
  */
 export function repairTJunctions(
   vertices: Float32Array,
   triangles: Uint32Array,
 ): Uint32Array {
-  const vc = vertices.length / 3;
   let tris: number[] = Array.from(triangles);
 
   for (let pass = 0; pass < 12; pass++) {
@@ -824,6 +778,11 @@ export function repairTJunctions(
         if (arr) arr.push(t);
         else edgeMap.set(k, [t]);
       }
+    }
+
+    const loose = new Set<number>();
+    for (const [k, ts] of edgeMap) {
+      if (ts.length === 1) k.split("_").forEach((v) => loose.add(Number(v)));
     }
 
     const removed = new Set<number>();
@@ -847,7 +806,7 @@ export function repairTJunctions(
 
       // Collect vertices that lie strictly on the segment a–b.
       const mids: { vi: number; t: number }[] = [];
-      for (let vi = 0; vi < vc; vi++) {
+      for (const vi of loose) {
         if (vi === a || vi === b) continue;
         const dx = vertices[vi * 3] - ax;
         const dy = vertices[vi * 3 + 1] - ay;
