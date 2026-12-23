@@ -151,6 +151,56 @@ test("gradients flatten to their first stop, patterns are skipped", () => {
   assert.equal(analysis.skipped.patterns, 1);
 });
 
+test("a gradient's id can have capital letters, like Inkscape's and Illustrator's", () => {
+  for (const id of ["linearGradient4152", "SVGID_1_"]) {
+    for (const fill of [
+      `fill="url(#${id})"`,
+      `style="fill:url(#${id})"`,
+      `style="fill:url('#${id}')"`,
+    ]) {
+      const analysis = analyzeSvg(
+        svg(
+          `<defs><linearGradient id="${id}"><stop stop-color="#FF0000"/></linearGradient></defs>
+           <rect width="30" height="30" ${fill}/>`,
+        ),
+      );
+      assert.deepEqual(analysis.colors, ["#ff0000"], fill);
+      assert.equal(analysis.skipped.gradients, 1, fill);
+      assert.equal(analysis.skipped.patterns, 0, fill);
+    }
+  }
+});
+
+test("ids that differ only by case are different gradients", () => {
+  const analysis = analyzeSvg(
+    svg(
+      `<defs>
+         <linearGradient id="a"><stop stop-color="#ff0000"/></linearGradient>
+         <linearGradient id="A"><stop stop-color="#0000ff"/></linearGradient>
+       </defs>
+       <rect width="30" height="30" fill="url(#a)"/>
+       <rect x="40" width="30" height="30" fill="url(#A)"/>`,
+    ),
+  );
+  assert.deepEqual(analysis.colors, ["#ff0000", "#0000ff"]);
+});
+
+test("a gradient that starts see-through doesn't cover the art under it", () => {
+  const gloss = (opacity) =>
+    analyzeSvg(
+      svg(
+        `<linearGradient id="Gloss"><stop stop-color="#fff" stop-opacity="${opacity}"/><stop offset="1" stop-color="#fff"/></linearGradient>
+         <rect width="30" height="30" fill="#0000ff"/>
+         <rect width="30" height="30" fill="url(#Gloss)"/>`,
+      ),
+    );
+  assert.deepEqual(gloss("0").colors, ["#0000ff"]);
+  assert.equal(gloss("0").skipped.hidden, 1);
+  // Partly see-through still prints solid, and says so.
+  assert.deepEqual(gloss("0.5").colors, ["#0000ff", "#ffffff"]);
+  assert.deepEqual(gloss("0.5").skipped.translucent, ["#ffffff"]);
+});
+
 test("SVG 2 <use href> works", () => {
   const analysis = analyzeSvg(
     svg(
@@ -455,4 +505,40 @@ test("a bevel that doesn't fit falls back to square edges and says so", () => {
   );
   assert.equal(mesh.nonManifoldEdges, 0);
   assert.equal(mesh.bevelFallbacks, 1);
+});
+
+test("a dot with no room for its bevel falls back too, instead of turning inside out", () => {
+  const dots = {
+    circle: `<circle cx="50" cy="50" r="0.5" fill="#ff0000"/>`,
+    square: `<rect x="50" y="50" width="1" height="1" fill="#ff0000"/>`,
+  };
+  for (const [name, dot] of Object.entries(dots)) {
+    const [plain] = build(svg(dot));
+    for (const side of [{ bevelTop: true }, { bevelBottom: true }, BEVEL]) {
+      const [mesh] = build(svg(dot), side);
+      assert.equal(mesh.bevelFallbacks, 1, name);
+      assert.equal(unpairedEdges(mesh), 0, name);
+      assert.ok(near(signedVolume(mesh), signedVolume(plain), 1e-6), name);
+    }
+  }
+  // Just wide enough, so it keeps its chamfer.
+  const [fits] = build(
+    svg(`<circle cx="50" cy="50" r="0.7" fill="#ff0000"/>`),
+    BEVEL,
+  );
+  assert.equal(fits.bevelFallbacks, 0);
+});
+
+test("corners rounder than the bevel don't cost a shape its chamfer", () => {
+  const rounded = svg(
+    `<rect x="10" y="10" width="40" height="40" rx="0.3" fill="#ff0000"/>`,
+  );
+  const [plain] = build(rounded);
+  const [mesh] = build(rounded, BEVEL);
+  assert.equal(mesh.bevelFallbacks, 0);
+  assert.equal(unpairedEdges(mesh), 0);
+  // Two chamfers of 0.6 × 0.6 / 2 around about 160 mm.
+  assert.ok(
+    near(signedVolume(plain) - signedVolume(mesh), 160 * 0.18 * 2, 0.02),
+  );
 });

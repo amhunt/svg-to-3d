@@ -19,8 +19,8 @@ export type ColorMesh = {
    */
   nonManifoldEdges: number;
   /**
-   * Polygons whose chamfer self-intersected and were extruded straight
-   * instead (bevels don't fit on features narrower than the bevel).
+   * Polygons whose chamfer didn't fit and were extruded straight instead
+   * (a bevel doesn't fit on a feature narrower than two of them).
    */
   bevelFallbacks: number;
 };
@@ -255,6 +255,72 @@ export function insetPolygon(
   return out;
 }
 
+/**
+ * `insetPolygon` for a ring with edges too short to survive the inset, like the
+ * ones around a corner that's rounder than the bevel. Those edges would come out
+ * backwards, so they shrink to a point instead, and the edges on either side
+ * meet there. The result still has a point for every point in `pts`.
+ */
+export function insetCollapsing(
+  pts: Vec2[],
+  distance: number,
+  edges?: boolean[],
+): Vec2[] {
+  const n = pts.length;
+  const plain = insetPolygon(pts, distance, edges);
+  // Each edge as a line, moved into the solid: where it starts, and which way.
+  const lines = pts.map((a, i) => {
+    const b = pts[(i + 1) % n];
+    const length = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    const dx = (b.x - a.x) / length;
+    const dy = (b.y - a.y) / length;
+    const d = (edges?.[i] ?? true) ? distance : 0;
+    return { x: a.x - dy * d, y: a.y + dx * d, dx, dy, length };
+  });
+  const prev = pts.map((_, i) => (i - 1 + n) % n);
+  const next = pts.map((_, i) => (i + 1) % n);
+  // start[i] is where edge i begins once it's inset, meeting the edge before it.
+  const start = plain.slice();
+  const survives = new Array<boolean>(n).fill(true);
+
+  for (let left = n; ; left--) {
+    // Collapse the edges in the order a growing inset would reach them.
+    let first = -1;
+    let soonest = Infinity;
+    for (let i = 0; i < n; i++) {
+      if (!survives[i]) continue;
+      const { dx, dy, length } = lines[i];
+      const a = start[i];
+      const b = start[next[i]];
+      const now = (b.x - a.x) * dx + (b.y - a.y) * dy;
+      if (now < 0 && length / (length - now) < soonest) {
+        soonest = length / (length - now);
+        first = i;
+      }
+    }
+    if (first < 0) break;
+    if (left <= 3) return plain;
+
+    const p = lines[prev[first]];
+    const q = lines[next[first]];
+    const det = p.dx * q.dy - p.dy * q.dx;
+    // The sides of a thin bar never meet, so there's no room for the bevel.
+    if (Math.abs(det) < 1e-9) return plain;
+    const along = ((q.x - p.x) * q.dy - (q.y - p.y) * q.dx) / det;
+    survives[first] = false;
+    next[prev[first]] = next[first];
+    prev[next[first]] = prev[first];
+    start[next[first]] = { x: p.x + p.dx * along, y: p.y + p.dy * along };
+  }
+
+  // A collapsed edge begins where the next surviving one does.
+  return pts.map((_, i) => {
+    let j = i;
+    while (!survives[j]) j = next[j];
+    return start[j];
+  });
+}
+
 /** Erode every polygon by a sub-micron amount. A boolean union leaves regions
  * that touch at a single point still joined there; in 3D that pinch is a
  * non-manifold edge. Shrinking the solid by ~0.5µm opens those pinches into
@@ -418,6 +484,7 @@ export function buildPolyGeometry(
   poly: CleanPoly,
   opts: PartOptions,
   edges: BevelEdges,
+  inset: typeof insetPolygon = insetPolygon,
 ): { vertices: number[]; triangles: number[] } {
   const b: Builder = { positions: [], indices: [] };
   const { outline, holes } = poly;
@@ -440,18 +507,16 @@ export function buildPolyGeometry(
   const baseHigh = depth - topT;
 
   const topOutline = topBevel
-    ? insetPolygon(outline, opts.bevelSize, edges.top?.outline)
+    ? inset(outline, opts.bevelSize, edges.top?.outline)
     : outline;
   const topHoles = topBevel
-    ? holes.map((h, i) => insetPolygon(h, opts.bevelSize, edges.top?.holes[i]))
+    ? holes.map((h, i) => inset(h, opts.bevelSize, edges.top?.holes[i]))
     : holes;
   const botOutline = botBevel
-    ? insetPolygon(outline, opts.bevelSize, edges.bottom?.outline)
+    ? inset(outline, opts.bevelSize, edges.bottom?.outline)
     : outline;
   const botHoles = botBevel
-    ? holes.map((h, i) =>
-        insetPolygon(h, opts.bevelSize, edges.bottom?.holes[i]),
-      )
+    ? holes.map((h, i) => inset(h, opts.bevelSize, edges.bottom?.holes[i]))
     : holes;
 
   // Bottom cap (faces down toward the build plate).
@@ -483,35 +548,73 @@ export function buildPolyGeometry(
   return { vertices: b.positions, triangles: b.indices };
 }
 
+/** How much of a cap (mm²) can face the wrong way before it's a fold, not rounding. */
+const FOLD_AREA = 1e-6;
+
 /**
- * Build, weld and repair one polygon's solid. If beveling produces a
- * non-manifold result (the inset can self-intersect on features smaller than
- * the bevel), fall back to a straight, un-beveled extrusion for that polygon.
+ * Whether a chamfer folded over itself. Seen from above, the top of a solid
+ * should cover its outline exactly once, so every triangle in it faces up (and
+ * every one in the bottom faces down). On a dot narrower than two bevels, the
+ * inset ring crosses to the far side and comes out inside out. That still has
+ * two triangles on every edge, so counting edges can't catch it.
+ */
+function chamferFolds(
+  { vertices: v, triangles: t }: { vertices: number[]; triangles: number[] },
+  depth: number,
+): boolean {
+  for (let i = 0; i < t.length; i += 3) {
+    const a = t[i] * 3;
+    const b = t[i + 1] * 3;
+    const c = t[i + 2] * 3;
+    // Walls have no area from above. Everything else touches the top or the
+    // plate, and never both.
+    const isTop = Math.max(v[a + 1], v[b + 1], v[c + 1]) === depth;
+    const facingUp =
+      ((v[b + 2] - v[a + 2]) * (v[c] - v[a]) -
+        (v[b] - v[a]) * (v[c + 2] - v[a + 2])) /
+      2;
+    if ((isTop ? facingUp : -facingUp) < -FOLD_AREA) return true;
+  }
+  return false;
+}
+
+/**
+ * Build, weld and repair one polygon's solid. If the bevel folds or leaves the
+ * mesh open, try again with the edges that are too short for it collapsed. If
+ * there still isn't room (the shape is narrower than two bevels somewhere),
+ * fall back to a straight, un-beveled extrusion for that polygon.
  */
 export function buildManifoldPoly(
   poly: CleanPoly,
   opts: PartOptions,
   edges: BevelEdges,
 ): { vertices: Float32Array; triangles: Uint32Array; bevelFallback: boolean } {
-  const finish = (o: PartOptions) => {
-    const raw = buildPolyGeometry(poly, o, edges);
+  const finish = (raw: { vertices: number[]; triangles: number[] }) => {
     const welded = weldAndClean(raw.vertices, raw.triangles);
     const dissolved = dissolveInternalWalls(welded.triangles);
     const triangles = repairTJunctions(welded.vertices, dissolved);
     return { vertices: welded.vertices, triangles };
   };
 
-  const beveled = finish(opts);
   const wantsBevel =
     (opts.bevelTop && edges.top !== null) ||
     (opts.bevelBottom && edges.bottom !== null);
-  if (wantsBevel && countNonManifoldEdges(beveled.triangles) > 0) {
-    return {
-      ...finish({ ...opts, bevelTop: false, bevelBottom: false }),
-      bevelFallback: true,
-    };
+  if (wantsBevel) {
+    const depth = Math.max(opts.extrudeDepth, 0.01);
+    for (const inset of [insetPolygon, insetCollapsing]) {
+      const raw = buildPolyGeometry(poly, opts, edges, inset);
+      if (chamferFolds(raw, depth)) continue;
+      const beveled = finish(raw);
+      if (countNonManifoldEdges(beveled.triangles) === 0) {
+        return { ...beveled, bevelFallback: false };
+      }
+    }
   }
-  return { ...beveled, bevelFallback: false };
+  const square = { ...opts, bevelTop: false, bevelBottom: false };
+  return {
+    ...finish(buildPolyGeometry(poly, square, edges)),
+    bevelFallback: wantsBevel,
+  };
 }
 
 // ===========================================================================
