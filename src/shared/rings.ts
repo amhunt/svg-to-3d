@@ -137,3 +137,39 @@ export const distanceToRing = (ring: Vec2[], p: Vec2): number => {
   const q = nearestOnRing(ring, p);
   return Math.hypot(q.x - p.x, q.y - p.y);
 };
+
+/** The two closest corners of two paths, one from each. */
+export const closestPair = (a: Vec2[], b: Vec2[]): [Vec2, Vec2] => {
+  let best = Infinity;
+  let pair: [Vec2, Vec2] = [a[0], b[0]];
+  for (const p of a) {
+    for (const q of b) {
+      const d = (p.x - q.x) ** 2 + (p.y - q.y) ** 2;
+      if (d < best) {
+        best = d;
+        pair = [p, q];
+      }
+    }
+  }
+  return pair;
+};
+
+/**
+ * A closed ring with a point at least every `step` mm, so the corners of
+ * two outlines can stand in for their nearest points.
+ */
+export function resampleRing(ring: Vec2[], step: number): Vec2[] {
+  const out: Vec2[] = [];
+  for (let i = 0, n = ring.length; i < n; i++) {
+    const a = ring[i];
+    const b = ring[(i + 1) % n];
+    const k = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / step));
+    for (let j = 0; j < k; j++) {
+      out.push({
+        x: a.x + ((b.x - a.x) * j) / k,
+        y: a.y + ((b.y - a.y) * j) / k,
+      });
+    }
+  }
+  return out;
+}

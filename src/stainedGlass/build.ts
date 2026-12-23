@@ -24,6 +24,7 @@ import {
   type RegionPoly,
 } from "../shared/clip.js";
 import { panelOutline } from "../shared/panelShape.js";
+import { closestPair } from "../shared/rings.js";
 import { pathData, regionPart } from "../shared/parts.js";
 import { parseDesign, type DesignRegion } from "./design.js";
 import { letterJoins } from "./joins.js";
@@ -145,22 +146,6 @@ const colorDistance = (a: string, b: string): number => {
 };
 
 const n3 = (n: number) => String(Math.round(n * 10000) / 10000);
-
-/** The two closest corners of two paths, one from each. */
-const closestPair = (a: Vec2[], b: Vec2[]): [Vec2, Vec2] => {
-  let best = Infinity;
-  let pair: [Vec2, Vec2] = [a[0], b[0]];
-  for (const p of a) {
-    for (const q of b) {
-      const d = (p.x - q.x) ** 2 + (p.y - q.y) ** 2;
-      if (d < best) {
-        best = d;
-        pair = [p, q];
-      }
-    }
-  }
-  return pair;
-};
 
 /**
  * Turn a design into a panel: glass pieces, the lead between them, and the

@@ -13,8 +13,29 @@ export type {
   SvgLayer,
 } from "./svgProcessor.js";
 
-export { exportToThreeMf } from "./threeMfExporter.js";
-export type { ExportOptions, GroupingMode } from "./threeMfExporter.js";
+export { exportObjectsToThreeMf, exportToThreeMf } from "./threeMfExporter.js";
+export type {
+  ExportObject,
+  ExportOptions,
+  ExportPart,
+  GroupingMode,
+} from "./threeMfExporter.js";
+
+export {
+  layoutPuzzle,
+  buildPuzzle,
+  DEFAULT_PUZZLE_COLORS,
+} from "./puzzle/index.js";
+export type {
+  PieceShape,
+  Puzzle,
+  PuzzleColorMode,
+  PuzzleLayout,
+  PuzzleLayoutOptions,
+  PuzzleOptions,
+  PuzzleStyle,
+  PuzzleWarning,
+} from "./puzzle/index.js";
 
 export {
   layoutStainedGlass,

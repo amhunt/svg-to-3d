@@ -50,7 +50,7 @@ jobs:
           cache: npm
       - run: npm ci
       # Builds first, then runs the suite twice: once with a DOM registered
-      # for the SVG path, once without for the stained-glass path
+      # for the SVG path, once without for the stained-glass and puzzle paths
       - run: npm test
 
   package:
@@ -78,6 +78,7 @@ jobs:
             const root = await import("svg-to-3d");
             const glass = await import("svg-to-3d/stained-glass");
             const prompt = await import("svg-to-3d/stained-glass/prompt");
+            const puzzle = await import("svg-to-3d/puzzle");
             for (const [entry, name] of [
               [root, "processAnalysis"],
               [root, "buildStainedGlass"],
@@ -85,6 +86,10 @@ jobs:
               [glass, "exportToThreeMf"],
               [glass, "parseDesign"],
               [prompt, "stainedGlassPrompt"],
+              [root, "exportObjectsToThreeMf"],
+              [puzzle, "layoutPuzzle"],
+              [puzzle, "buildPuzzle"],
+              [puzzle, "exportObjectsToThreeMf"],
             ]) {
               if (typeof entry[name] !== "function") {
                 throw new Error(`${name} is missing from the package`);

@@ -123,68 +123,87 @@ function rowTransforms(meshes: ColorMesh[], gap: number): string[] {
   });
 }
 
-type Layout = {
-  colorGroupId: number;
-  meshObjectIds: number[];
-  assemblyId: number | null;
+/** One mesh of an object, and the filament slot it starts on (1-based). */
+export type ExportPart = {
+  mesh: ColorMesh;
+  slot: number;
+  /** What the slicer's object list calls it. Default: the mesh's name and color. */
+  name?: string;
 };
 
-function layoutOf(meshes: ColorMesh[], mode: GroupingMode): Layout {
-  const colorGroupId = 1;
-  const meshObjectIds = meshes.map((_, idx) => colorGroupId + 1 + idx);
-  const assemblyId = mode === "parts" ? colorGroupId + 1 + meshes.length : null;
-  return { colorGroupId, meshObjectIds, assemblyId };
-}
+/** A model on the plate, made of one or more parts. */
+export type ExportObject = {
+  name: string;
+  parts: ExportPart[];
+  /**
+   * Where to move it on the plate, mm in the plate's x and y. Left out,
+   * it stays where its meshes were built.
+   */
+  at?: [x: number, y: number];
+};
 
-function buildModelXml(
-  meshes: ColorMesh[],
-  mode: GroupingMode,
-  layout: Layout,
-  options: ExportOptions,
-): string {
-  const { colorGroupId, meshObjectIds, assemblyId } = layout;
-  const name = options.name ?? "svg-to-3d";
+/** Everything both writers need, with the ids settled. */
+type Plan = {
+  name: string;
+  /** Every mesh in order, each with its own id and color index. */
+  meshes: { mesh: ColorMesh; id: number; name: string; slot: number }[];
+  /** The objects; `id` null means a lone mesh placed on its own. */
+  objects: {
+    id: number | null;
+    name: string;
+    slot: number;
+    parts: number[];
+    transform: string | null;
+  }[];
+};
 
+const COLOR_GROUP_ID = 1;
+
+function buildModelXml(plan: Plan): string {
   // One display color per part, so viewers that read the material extension
   // (and Bambu Studio, for standalone objects) can tell the parts apart.
   const colorGroup =
-    `<m:colorgroup id="${colorGroupId}">` +
-    meshes.map((m) => `<m:color color="${colorAttr(m.color)}"/>`).join("") +
+    `<m:colorgroup id="${COLOR_GROUP_ID}">` +
+    plan.meshes
+      .map((m) => `<m:color color="${colorAttr(m.mesh.color)}"/>`)
+      .join("") +
     `</m:colorgroup>`;
 
-  const objects = meshes.map(
+  const objects = plan.meshes.map(
     (m, idx) =>
-      `<object id="${meshObjectIds[idx]}" type="model" name="${escapeXml(
-        partName(m, idx),
-      )}" pid="${colorGroupId}" pindex="${idx}">` +
-      meshXml(m) +
+      `<object id="${m.id}" type="model" name="${escapeXml(
+        m.name,
+      )}" pid="${COLOR_GROUP_ID}" pindex="${idx}">` +
+      meshXml(m.mesh) +
       `</object>`,
   );
 
-  // In "parts" mode, wrap them in a single object using <components>.
-  if (assemblyId !== null) {
+  // An object of several parts wraps them using <components>.
+  for (const o of plan.objects) {
+    if (o.id === null) continue;
     objects.push(
-      `<object id="${assemblyId}" type="model" name="${escapeXml(name)}">` +
+      `<object id="${o.id}" type="model" name="${escapeXml(o.name)}">` +
         `<components>` +
-        meshObjectIds.map((id) => `<component objectid="${id}"/>`).join("") +
+        o.parts
+          .map((i) => `<component objectid="${plan.meshes[i].id}"/>`)
+          .join("") +
         `</components>` +
         `</object>`,
     );
   }
 
-  const buildItems =
-    assemblyId === null
-      ? rowTransforms(meshes, options.gap ?? 5).map(
-          (transform, idx) =>
-            `<item objectid="${meshObjectIds[idx]}" transform="${transform}"/>`,
-        )
-      : [`<item objectid="${assemblyId}"/>`];
+  const buildItems = plan.objects.map((o) => {
+    const id = o.id ?? plan.meshes[o.parts[0]].id;
+    return o.transform === null
+      ? `<item objectid="${id}"/>`
+      : `<item objectid="${id}" transform="${o.transform}"/>`;
+  });
 
   return [
     `<?xml version="1.0" encoding="UTF-8"?>`,
     `<model unit="millimeter" xml:lang="en-US" xmlns="${CORE_NS}" xmlns:m="${MATERIAL_NS}">`,
     `<metadata name="Application">svg-to-3d</metadata>`,
-    `<metadata name="Title">${escapeXml(name)}</metadata>`,
+    `<metadata name="Title">${escapeXml(plan.name)}</metadata>`,
     `<resources>`,
     colorGroup,
     ...objects,
@@ -200,47 +219,52 @@ function buildModelXml(
  * The one piece of slicer-specific metadata worth writing. Bambu Studio and
  * OrcaSlicer read `Metadata/model_settings.config` for part names and the
  * filament slot each part starts on, and both ignore the standard 3MF
- * material extensions for that job. Slot 1 for the first color, 2 for the
- * second, and so on — load the AMS to match and there's nothing to click.
+ * material extensions for that job.
  */
-function modelSettingsXml(
-  meshes: ColorMesh[],
-  mode: GroupingMode,
-  layout: Layout,
-  options: ExportOptions,
-): string {
-  const { meshObjectIds, assemblyId } = layout;
-  const name = options.name ?? "svg-to-3d";
-  const part = (m: ColorMesh, idx: number, withExtruder: boolean): string =>
-    `    <part id="${meshObjectIds[idx]}" subtype="normal_part">\n` +
-    `      <metadata key="name" value="${escapeXml(partName(m, idx))}"/>\n` +
-    (withExtruder
-      ? `      <metadata key="extruder" value="${idx + 1}"/>\n`
-      : "") +
-    `    </part>\n`;
-
-  let body: string;
-  if (mode === "parts" && assemblyId !== null) {
-    body =
-      `  <object id="${assemblyId}">\n` +
-      `    <metadata key="name" value="${escapeXml(name)}"/>\n` +
-      `    <metadata key="extruder" value="1"/>\n` +
-      meshes.map((m, idx) => part(m, idx, true)).join("") +
-      `  </object>\n`;
-  } else {
-    body = meshes
-      .map(
-        (m, idx) =>
-          `  <object id="${meshObjectIds[idx]}">\n` +
-          `    <metadata key="name" value="${escapeXml(partName(m, idx))}"/>\n` +
-          `    <metadata key="extruder" value="${idx + 1}"/>\n` +
-          part(m, idx, false) +
-          `  </object>\n`,
-      )
-      .join("");
-  }
+function modelSettingsXml(plan: Plan): string {
+  const part = (idx: number, withExtruder: boolean): string => {
+    const m = plan.meshes[idx];
+    return (
+      `    <part id="${m.id}" subtype="normal_part">\n` +
+      `      <metadata key="name" value="${escapeXml(m.name)}"/>\n` +
+      (withExtruder
+        ? `      <metadata key="extruder" value="${m.slot}"/>\n`
+        : "") +
+      `    </part>\n`
+    );
+  };
+  const body = plan.objects
+    .map((o) => {
+      const lone = o.id === null;
+      const id = o.id ?? plan.meshes[o.parts[0]].id;
+      return (
+        `  <object id="${id}">\n` +
+        `    <metadata key="name" value="${escapeXml(o.name)}"/>\n` +
+        `    <metadata key="extruder" value="${o.slot}"/>\n` +
+        o.parts.map((idx) => part(idx, !lone)).join("") +
+        `  </object>\n`
+      );
+    })
+    .join("");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<config>\n${body}</config>\n`;
 }
+
+async function writePackage(plan: Plan): Promise<Blob> {
+  const zip = new JSZip();
+  zip.file("[Content_Types].xml", CONTENT_TYPES);
+  zip.folder("_rels")?.file(".rels", RELS);
+  zip.folder("3D")?.file("3dmodel.model", buildModelXml(plan));
+  zip.folder("Metadata")?.file("model_settings.config", modelSettingsXml(plan));
+  return zip.generateAsync({
+    type: "blob",
+    mimeType: "model/3mf",
+    compression: "DEFLATE",
+    compressionOptions: { level: 6 },
+  });
+}
+
+const translate = (x: number, y: number) =>
+  `1 0 0 0 1 0 0 0 1 ${fmt(x)} ${fmt(y)} 0`;
 
 /**
  * Write a 3MF package. `"parts"` makes every color a part of one object so
@@ -253,23 +277,73 @@ export async function exportToThreeMf(
   mode: GroupingMode,
   options: ExportOptions = {},
 ): Promise<Blob> {
-  const layout = layoutOf(meshes, mode);
-  const zip = new JSZip();
-  zip.file("[Content_Types].xml", CONTENT_TYPES);
-  zip.folder("_rels")?.file(".rels", RELS);
-  zip
-    .folder("3D")
-    ?.file("3dmodel.model", buildModelXml(meshes, mode, layout, options));
-  zip
-    .folder("Metadata")
-    ?.file(
-      "model_settings.config",
-      modelSettingsXml(meshes, mode, layout, options),
-    );
-  return zip.generateAsync({
-    type: "blob",
-    mimeType: "model/3mf",
-    compression: "DEFLATE",
-    compressionOptions: { level: 6 },
+  const name = options.name ?? "svg-to-3d";
+  const planned = meshes.map((mesh, idx) => ({
+    mesh,
+    id: COLOR_GROUP_ID + 1 + idx,
+    name: partName(mesh, idx),
+    slot: idx + 1,
+  }));
+  const objects: Plan["objects"] =
+    mode === "parts"
+      ? [
+          {
+            id: COLOR_GROUP_ID + 1 + meshes.length,
+            name,
+            slot: 1,
+            parts: planned.map((_, idx) => idx),
+            transform: null,
+          },
+        ]
+      : rowTransforms(meshes, options.gap ?? 5).map((transform, idx) => ({
+          id: null,
+          name: planned[idx].name,
+          slot: idx + 1,
+          parts: [idx],
+          transform,
+        }));
+  return writePackage({ name, meshes: planned, objects });
+}
+
+/**
+ * Write a 3MF package of named objects, each made of parts with the
+ * filament slot each starts on given outright, so a puzzle of ninety
+ * pieces in two colors asks for two slots, not ninety. Each object is one
+ * model in the slicer's list, its parts listed under it; `at` moves an
+ * object on the plate.
+ */
+export async function exportObjectsToThreeMf(
+  objects: ExportObject[],
+  options: { name?: string } = {},
+): Promise<Blob> {
+  const name = options.name ?? "svg-to-3d";
+  const meshes: Plan["meshes"] = [];
+  for (const o of objects) {
+    if (o.parts.length === 0) {
+      throw new RangeError(`"${o.name}" has no parts to export`);
+    }
+    for (const p of o.parts) {
+      if (!Number.isInteger(p.slot) || p.slot < 1) {
+        throw new RangeError("a part's slot must be a whole number from 1");
+      }
+      meshes.push({
+        mesh: p.mesh,
+        id: COLOR_GROUP_ID + 1 + meshes.length,
+        name: p.name ?? partName(p.mesh, meshes.length),
+        slot: p.slot,
+      });
+    }
+  }
+  let next = 0;
+  const planned: Plan["objects"] = objects.map((o, idx) => {
+    const parts = o.parts.map(() => next++);
+    return {
+      id: COLOR_GROUP_ID + 1 + meshes.length + idx,
+      name: o.name,
+      slot: o.parts[0].slot,
+      parts,
+      transform: o.at ? translate(o.at[0], o.at[1]) : null,
+    };
   });
+  return writePackage({ name, meshes, objects: planned });
 }
