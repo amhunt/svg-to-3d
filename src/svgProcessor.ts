@@ -155,7 +155,8 @@ function parseFill(raw: string | undefined, currentColor: string): ParsedFill {
   if (s === "transparent") return { kind: "color", hex: "#000000", alpha: 0 };
   if (s === "currentcolor") return parseFill(currentColor, "#000000");
 
-  const url = /^url\(\s*['"]?#([^'")]+)['"]?\s*\)/.exec(s);
+  // Ids are case-sensitive, so this one reads the fill as it was written.
+  const url = /^url\(\s*['"]?#([^'")]+)['"]?\s*\)/i.exec(raw.trim());
   if (url) return { kind: "url", id: url[1] };
 
   const hex = /^#([0-9a-f]{3,8})$/.exec(s);
@@ -235,12 +236,14 @@ const DEFINITION_TAGS = new Set([
 
 const XLINK = "http://www.w3.org/1999/xlink";
 
+type GradientStop = { color: string; opacity: number };
+
 type Prepared = {
   text: string;
   skipped: SkippedContent;
   document: SvgDocumentInfo;
-  /** Gradient id → first stop color; patterns and unknown ids are absent. */
-  gradientColors: Map<string, string>;
+  /** Gradient id → its first stop; patterns and unknown ids are absent. */
+  gradientStops: Map<string, GradientStop>;
 };
 
 /** Tag name without a namespace prefix, lower-cased (XML keeps `clipPath`'s case; some parsers don't). */
@@ -335,11 +338,11 @@ function clipCoversCanvas(clip: Element, info: SvgDocumentInfo): boolean {
   );
 }
 
-function firstStopColor(
+function firstStop(
   gradient: Element,
   byId: Map<string, Element>,
   seen = new Set<Element>(),
-): string | null {
+): GradientStop | null {
   if (seen.has(gradient)) return null;
   seen.add(gradient);
   const stops = Array.from(gradient.children).filter(
@@ -352,13 +355,16 @@ function firstStopColor(
         offset: parseFloat(s.getAttribute("offset") ?? "0") || 0,
       }))
       .sort((a, b) => a.offset - b.offset)[0].el;
-    return styleProp(first, "stop-color") ?? "#000";
+    return {
+      color: styleProp(first, "stop-color") ?? "#000",
+      opacity: parseAlpha(styleProp(first, "stop-opacity") ?? undefined),
+    };
   }
   const href =
     gradient.getAttributeNS(XLINK, "href") ?? gradient.getAttribute("href");
   if (href?.startsWith("#")) {
     const parent = byId.get(href.slice(1));
-    if (parent) return firstStopColor(parent, byId, seen);
+    if (parent) return firstStop(parent, byId, seen);
   }
   return null;
 }
@@ -394,14 +400,14 @@ function prepareSvg(svgText: string): Prepared {
     if (id && !byId.has(id)) byId.set(id, el);
   }
 
-  // Gradient stop colors, read before the gradients are tucked away.
-  const gradientColors = new Map<string, string>();
+  // Gradient stops, read before the gradients are tucked away.
+  const gradientStops = new Map<string, GradientStop>();
   for (const el of all) {
     const name = localName(el);
     if (name === "lineargradient" || name === "radialgradient") {
       const id = el.getAttribute("id");
-      const color = id ? firstStopColor(el, byId) : null;
-      if (id && color) gradientColors.set(id, color);
+      const stop = id ? firstStop(el, byId) : null;
+      if (id && stop) gradientStops.set(id, stop);
     }
   }
 
@@ -464,7 +470,7 @@ function prepareSvg(svgText: string): Prepared {
   }
 
   const text = new XMLSerializer().serializeToString(doc);
-  return { text, skipped, document: info, gradientColors };
+  return { text, skipped, document: info, gradientStops };
 }
 
 /** Nearest `color` property up the tree, for `currentColor` fills. */
@@ -520,13 +526,14 @@ export function analyzeSvg(svgText: string): SvgAnalysis {
 
     let fill = parseFill(style.fill, currentColorOf(userData?.node));
     if (fill.kind === "url") {
-      const stop = prepared.gradientColors.get(fill.id);
+      const stop = prepared.gradientStops.get(fill.id);
       if (stop === undefined) {
         skipped.patterns++;
         continue;
       }
       skipped.gradients++;
-      fill = parseFill(stop, "#000000");
+      fill = parseFill(stop.color, "#000000");
+      if (fill.kind === "color") fill.alpha *= stop.opacity;
     }
     if (fill.kind !== "color") continue;
 
