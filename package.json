@@ -62,8 +62,7 @@
   "dependencies": {
     "clipper2-ts": "2.0.1-19",
     "earcut": "^3.0.2",
-    "jszip": "^3.10.1",
-    "polygon-clipping": "^0.15.7"
+    "jszip": "^3.10.1"
   },
   "peerDependencies": {
     "three": ">=0.185.0"

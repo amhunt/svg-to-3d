@@ -1,19 +1,16 @@
-import { Color } from "three";
+import { Color, Path, Shape, Vector2 } from "three";
 import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
-import type { Shape, Vector2 } from "three";
-import polygonClipping from "polygon-clipping";
-import type { Pair, Ring, Polygon, MultiPolygon } from "polygon-clipping";
+import type { ShapePath } from "three";
 
 import {
   DEFAULT_PART_OPTIONS,
+  ERODE,
   MIN_AREA,
-  bboxOfMultiPolygon,
+  bboxOf,
   bboxesOverlap,
   buildColorMeshes,
   centerOnPlate,
-  cleanPolygon,
-  polysFromMultiPolygon,
-  ringArea,
+  ensureWinding,
   type BBox,
   type CleanPoly,
   type ColorMesh,
@@ -21,6 +18,23 @@ import {
   type SolidPart,
   type Vec2,
 } from "./solids.js";
+import {
+  FillRule,
+  areaOf,
+  grow,
+  isSliver,
+  mismatch,
+  pointsOf,
+  polyArea,
+  polygonsOf,
+  regionOf,
+  sharpen,
+  straighten,
+  subtract,
+  uniteAll,
+  type Region,
+} from "./shared/clip.js";
+import { cleanPolys } from "./shared/parts.js";
 
 export { DEFAULT_PART_OPTIONS };
 export type { ColorMesh, PartOptions };
@@ -282,19 +296,43 @@ const MM_PER_UNIT: Record<string, number> = {
   pc: 25.4 / 6,
 };
 
-function documentInfo(root: Element): SvgDocumentInfo {
-  let viewBox: SvgDocumentInfo["viewBox"] = null;
-  const vb = root.getAttribute("viewBox");
-  if (vb) {
-    const n = vb
-      .trim()
-      .split(/[\s,]+/)
-      .map(Number);
-    if (n.length === 4 && n.every(Number.isFinite) && n[2] > 0 && n[3] > 0) {
-      viewBox = { x: n[0], y: n[1], width: n[2], height: n[3] };
-    }
-  }
+/** A length in the loader's pixels, which are 90 to an inch. */
+const loaderPx = ({ value, unit }: { value: number; unit: string }): number =>
+  unit in MM_PER_UNIT ? (value * MM_PER_UNIT[unit] * 90) / 25.4 : value;
 
+/** What a percentage is a percentage of, in user units. */
+type Viewport = { width: number; height: number };
+
+/** The size of the nearest `<svg>` or `<symbol>` around an element that has one. */
+function viewportOf(el: Element): Viewport | null {
+  for (let p = el.parentElement; p; p = p.parentElement) {
+    const name = localName(p);
+    if (name !== "svg" && name !== "symbol") continue;
+    const viewBox = viewBoxOf(p);
+    if (viewBox) return viewBox;
+    const w = parseLength(p.getAttribute("width"));
+    const h = parseLength(p.getAttribute("height"));
+    if (!w || !h || w.unit === "%" || h.unit === "%") continue;
+    // A page in mm is measured in CSS pixels, like `mmPerUnit`.
+    const cssPx = ({ value, unit }: { value: number; unit: string }) =>
+      unit in MM_PER_UNIT ? (value * MM_PER_UNIT[unit] * 96) / 25.4 : value;
+    return { width: cssPx(w), height: cssPx(h) };
+  }
+  return null;
+}
+
+function viewBoxOf(el: Element): SvgDocumentInfo["viewBox"] {
+  const n = (el.getAttribute("viewBox") ?? "")
+    .trim()
+    .split(/[\s,]+/)
+    .map(Number);
+  return n.length === 4 && n.every(Number.isFinite) && n[2] > 0 && n[3] > 0
+    ? { x: n[0], y: n[1], width: n[2], height: n[3] }
+    : null;
+}
+
+function documentInfo(root: Element): SvgDocumentInfo {
+  const viewBox = viewBoxOf(root);
   const w = parseLength(root.getAttribute("width"));
   const h = parseLength(root.getAttribute("height"));
   let physicalSize: SvgDocumentInfo["physicalSize"] = null;
@@ -313,6 +351,52 @@ function documentInfo(root: Element): SvgDocumentInfo {
   }
 
   return { viewBox, physicalSize, mmPerUnit };
+}
+
+/**
+ * Write a rect out in numbers the loader reads correctly. It takes the number
+ * in a percentage as it is, ignores sizes set in `style`, and doesn't limit a
+ * corner's radius to half the side, so `rx="999"` would draw a shape far
+ * bigger than the rect.
+ */
+function resolveRect(rect: Element): void {
+  const viewport = viewportOf(rect);
+  const across = viewport?.width ?? 100;
+  const down = viewport?.height ?? 100;
+  const resolve = (name: string, total: number): number | null => {
+    const style = styleProp(rect, name)?.replace(/\s*!important$/i, "");
+    // A size in `style` that can't be read, like `calc()`, leaves the attribute.
+    const length =
+      parseLength(style ?? null) ??
+      (style === "auto" ? null : parseLength(rect.getAttribute(name)));
+    if (!length) return null;
+    return length.unit === "%"
+      ? (length.value / 100) * total
+      : loaderPx(length);
+  };
+
+  const width = resolve("width", across) ?? 0;
+  const height = resolve("height", down) ?? 0;
+  if (width <= 0 || height <= 0) {
+    rect.remove(); // nothing to draw
+    return;
+  }
+
+  // A radius that's missing, "auto" or negative copies the other one.
+  const valid = (r: number | null) => (r !== null && r >= 0 ? r : null);
+  const ownRx = valid(resolve("rx", across));
+  const ownRy = valid(resolve("ry", down));
+  const numbers = {
+    x: resolve("x", across) ?? 0,
+    y: resolve("y", down) ?? 0,
+    width,
+    height,
+    rx: Math.min(ownRx ?? ownRy ?? 0, width / 2),
+    ry: Math.min(ownRy ?? ownRx ?? 0, height / 2),
+  };
+  for (const [name, value] of Object.entries(numbers)) {
+    rect.setAttribute(name, String(value));
+  }
 }
 
 /** A clip-path that just trims to the canvas (Figma frames) changes nothing. */
@@ -427,7 +511,12 @@ function prepareSvg(svgText: string): Prepared {
     }
   }
 
-  // 2. Count the content that has no 3D meaning.
+  // 2. Resolve rects first, since a clip-path below can point at any of them.
+  for (const el of all) {
+    if (localName(el) === "rect") resolveRect(el);
+  }
+
+  // 3. Count the content that has no 3D meaning.
   for (const el of all) {
     if (!el.isConnected) continue;
     const name = localName(el);
@@ -456,7 +545,7 @@ function prepareSvg(svgText: string): Prepared {
     }
   }
 
-  // 3. Quarantine definitions that sit outside <defs>, where the loader
+  // 4. Quarantine definitions that sit outside <defs>, where the loader
   //    would draw them. Moving (not deleting) keeps <use> references alive.
   let defs: Element | null = null;
   for (const el of all) {
@@ -482,8 +571,87 @@ function currentColorOf(node: Element | undefined): string {
   return "#000000";
 }
 
+/** A shape's outline and holes, wound opposite ways round. */
+function ringsOf(shape: Shape): Vec2[][] {
+  const { shape: outline, holes } = shape.extractPoints(CURVE_SEGMENTS);
+  return [outline, ...holes].map((ring, i) => ensureWinding(ring, i === 0));
+}
+
+/** Whether a ring turns one way only, and once, so it can't cross itself. */
+function isConvex(ring: Vec2[], size: number): boolean {
+  const edges = ring
+    .map((p, i) => {
+      const q = ring[(i + 1) % ring.length];
+      return { x: q.x - p.x, y: q.y - p.y };
+    })
+    .filter((e) => Math.hypot(e.x, e.y) > size * 1e-9);
+  let left = 0;
+  let right = 0;
+  edges.forEach((e, i) => {
+    const f = edges[(i + 1) % edges.length];
+    const turn = Math.atan2(e.x * f.y - e.y * f.x, e.x * f.x + e.y * f.y);
+    if (turn > 0) left += turn;
+    else right -= turn;
+  });
+  return Math.min(left, right) < 1e-6 && Math.max(left, right) < 3 * Math.PI;
+}
+
+/** How many mm across `shapesOf` treats a path as, whatever its real size. */
+const RESOLVE_SIZE = 1000;
+
+/**
+ * A path's filled areas, holes and all. `toShapes()` works out which subpaths
+ * are holes, but only if none of them cross themselves or each other. When
+ * they do, the areas come from Clipper, following the path's fill rule.
+ */
+function shapesOf(path: ShapePath, evenOdd: boolean): Shape[] {
+  const shapes = path.toShapes();
+  const rings: Vec2[][] = path.subPaths
+    .map((subPath) => subPath.getPoints(CURVE_SEGMENTS))
+    .filter((ring) => ring.length >= 3);
+  const { minX, minY, maxX, maxY } = bboxOf(rings.flat());
+  const size = Math.max(maxX - minX, maxY - minY);
+  const k = RESOLVE_SIZE / size;
+  if (!(k > 0) || !Number.isFinite(k)) return shapes;
+  // Most rects, circles and glass cells need no more checking than this.
+  if (rings.length === 1 && isConvex(rings[0], size)) return shapes;
+  const resolve = (from: Vec2[][], rule: FillRule) =>
+    regionOf(
+      from.map((ring) =>
+        ring.map((p) => ({ x: (p.x - minX) * k, y: (p.y - minY) * k })),
+      ),
+      RESOLVE_SIZE,
+      rule,
+    );
+
+  const region = resolve(rings, evenOdd ? FillRule.EvenOdd : FillRule.NonZero);
+  const outlines = shapes.flatMap(ringsOf);
+  const drawn = resolve(outlines, FillRule.NonZero);
+  // A loop that runs backwards would cancel out whatever it's merged with.
+  const forwards = resolve(outlines, FillRule.Positive);
+  if (
+    areaOf(drawn) - areaOf(forwards) < 1 &&
+    areaOf(mismatch(region, drawn)) < 1
+  ) {
+    return shapes;
+  }
+
+  const toPath = <T extends Path>(target: T, ring: Vec2[]): T => {
+    target.setFromPoints(
+      ring.map((p) => new Vector2(p.x / k + minX, p.y / k + minY)),
+    );
+    return target;
+  };
+  return polygonsOf(region).map(({ outline, holes }) => {
+    const shape = toPath(new Shape(), pointsOf(outline));
+    shape.holes = holes.map((hole) => toPath(new Path(), pointsOf(hole)));
+    return shape;
+  });
+}
+
 type PathStyle = {
   fill?: string;
+  fillRule?: string;
   fillOpacity?: number;
   opacity?: number;
   stroke?: string;
@@ -492,7 +660,8 @@ type PathStyle = {
 };
 
 /**
- * Parse an SVG and group its filled shapes by color. Cheap — no geometry.
+ * Parse an SVG and group its filled shapes by color. It builds no meshes, so
+ * it can run on its own to list the colors.
  * Throws when the text isn't an SVG at all.
  */
 export function analyzeSvg(svgText: string): SvgAnalysis {
@@ -544,9 +713,7 @@ export function analyzeSvg(svgText: string): SvgAnalysis {
     }
     if (alpha < 1) translucent.add(fill.hex);
 
-    // toShapes() carries the even-odd hole detection; SVGLoader.createShapes
-    // is a deprecated wrapper around it as of three r185.
-    const shapes = path.toShapes();
+    const shapes = shapesOf(path, style.fillRule === "evenodd");
     if (shapes.length === 0) continue;
 
     const color = fill.hex;
@@ -571,66 +738,75 @@ export function analyzeSvg(svgText: string): SvgAnalysis {
 // Shapes → polygons
 // ===========================================================================
 
-function toLocal(pts: Vector2[], scale: number): Vec2[] {
+/** Anything further out than this is clamped, mm. */
+const LIMIT = 1e8;
+
+/** How far an outline may be straightened, mm. Well below what FDM can print. */
+const STRAIGHTEN = 1e-3;
+
+/** The longest edge eroding can leave across the tip of a sharp corner, mm. */
+const BLUNT = 8 * ERODE;
+
+/** Turns a shape's points into mm on the plate. */
+type Placement = { scale: number; origin: Vec2 };
+
+/**
+ * Resolve shapes painted in one color into a region: touching and overlapping
+ * ones merged, so no edge ends up shared by more than two triangles.
+ *
+ * Stained-glass-style SVGs have many cells of the same color that touch or
+ * overlap, and all of them are resolved in one go.
+ */
+function regionOfShapes(shapes: Shape[], { scale, origin }: Placement): Region {
   // SVG +Y (down the page) becomes +Z. Y up, X × Z pointing down, so the
   // art reads correctly from above; the exporter turns this into Z up.
-  return pts.map((p) => ({ x: p.x * scale, y: p.y * scale }));
-}
-
-function toRing(pts: Vec2[]): Ring {
-  return pts.map((p) => [p.x, p.y] as Pair);
-}
-
-/** Each shape as its own polygon-clipping MultiPolygon, cleaned and scaled. */
-function shapesToGeoms(
-  shapes: Shape[],
-  scale: number,
-  eps: number,
-): MultiPolygon[] {
-  const geoms: MultiPolygon[] = [];
-  for (const shape of shapes) {
-    const ex = shape.extractPoints(CURVE_SEGMENTS);
-    const outline = cleanPolygon(toLocal(ex.shape, scale), eps);
-    if (outline.length < 3) continue;
-    const holes = (ex.holes ?? [])
-      .map((h) => cleanPolygon(toLocal(h, scale), eps))
-      .filter((h) => h.length >= 3);
-    geoms.push([[toRing(outline), ...holes.map(toRing)]]);
-  }
-  return geoms;
-}
-
-function unionAll(geoms: MultiPolygon[]): MultiPolygon {
-  if (geoms.length === 1) return geoms[0];
-  return polygonClipping.union(geoms[0], ...geoms.slice(1));
+  const toLocal = (p: Vec2): Vec2 => ({
+    x: (p.x - origin.x) * scale,
+    y: (p.y - origin.y) * scale,
+  });
+  // Outlines go one way round and holes the other, so a hole in one shape
+  // doesn't cut into the shape under it.
+  return regionOf(
+    shapes.flatMap(ringsOf).map((ring) => ring.map(toLocal)),
+    LIMIT,
+  );
 }
 
 /**
- * Resolve all shapes of one color into clean, non-overlapping polygons.
- *
- * Stained-glass-style SVGs have many cells of the same color that touch or
- * overlap; individual shapes may also be self-intersecting. Welding such
- * geometry produces edges shared by more than two triangles. Running a boolean
- * union over all of a color's shapes merges touching cells, removes
- * self-intersections, and yields a proper set of outlines + holes.
+ * Shrink a region by a hair, so nothing in it touches itself. Doing that to
+ * the whole region, and not ring by ring, opens the points where a hole
+ * touches its outline instead of pushing one across the other. It goes in too
+ * far and most of the way back out, which cuts any neck so thin that rounding
+ * could close it. It stops short of where the two sides of a cut would meet.
  */
-function unionColorPolygons(
-  shapes: Shape[],
-  scale: number,
-  eps: number,
-): CleanPoly[] {
-  const geoms = shapesToGeoms(shapes, scale, eps);
-  if (geoms.length === 0) return [];
-  try {
-    return polysFromMultiPolygon(unionAll(geoms), eps);
-  } catch {
-    // If the boolean op fails, fall back to the raw (cleaned) shapes.
-    return polysFromMultiPolygon(
-      geoms.map((g) => g[0]),
-      eps,
-    );
+function erode(region: Region): Region {
+  const eroded = grow(region, -4 * ERODE, true);
+  for (const back of [3, 2, 1]) {
+    const grown = grow(eroded, back * ERODE, true);
+    if (grown.length === eroded.length) return grown;
   }
+  return eroded;
 }
+
+/** A region as clean polygons, a hair smaller so that none of them touch. */
+const toPolys = (region: Region): CleanPoly[] => {
+  // Straightening can fold one of these flat, onto its own edges.
+  const flat = (path: Region[number]) => isSliver(path, 2 * STRAIGHTEN);
+  return cleanPolys(
+    polygonsOf(erode(region))
+      .filter((poly) => polyArea(poly) >= MIN_AREA && !flat(poly.outline))
+      .map(({ outline, holes }) => ({
+        outline,
+        holes: holes.filter((hole) => !flat(hole)),
+      }))
+      .map((poly) => sharpen(poly, BLUNT))
+      .filter((poly) => poly !== null)
+      .map((poly) => straighten(poly, STRAIGHTEN))
+      .filter((poly) => poly !== null),
+    0, // cleaned and eroded already
+    0,
+  );
+};
 
 /**
  * Painter's-order flatten. Walk the layers from the top of the stack down;
@@ -644,8 +820,7 @@ function unionColorPolygons(
  */
 function flattenLayers(
   layers: SvgLayer[],
-  scale: number,
-  eps: number,
+  placement: Placement,
 ): Map<string, CleanPoly[]> {
   const runs: SvgLayer[] = [];
   for (const layer of layers) {
@@ -654,62 +829,49 @@ function flattenLayers(
     else runs.push({ color: layer.color, shapes: [...layer.shapes] });
   }
 
-  const above: { bbox: BBox; mp: MultiPolygon }[] = [];
-  const visibleByColor = new Map<string, Polygon[]>();
+  const above: { bbox: BBox; region: Region }[] = [];
+  const visibleByColor = new Map<string, Region[]>();
 
   for (let i = runs.length - 1; i >= 0; i--) {
-    const geoms = shapesToGeoms(runs[i].shapes, scale, eps);
-    if (geoms.length === 0) continue;
-
-    let piece: MultiPolygon;
-    try {
-      piece = unionAll(geoms);
-    } catch {
-      piece = geoms.map((g) => g[0]);
-    }
-    const bbox = bboxOfMultiPolygon(piece);
-
+    const region = regionOfShapes(runs[i].shapes, placement);
+    if (region.length === 0) continue;
+    const bbox = bboxOf(region.flat());
     const hits = above
       .filter((o) => bboxesOverlap(o.bbox, bbox))
-      .map((o) => o.mp);
-    let visible: MultiPolygon;
-    try {
-      visible = hits.length
-        ? polygonClipping.difference(piece, ...hits)
-        : piece;
-    } catch {
-      visible = piece;
-    }
-    above.push({ bbox, mp: piece });
+      .flatMap((o) => o.region);
+    const visible = subtract(region, hits);
+    above.push({ bbox, region });
 
-    const kept = visible.filter((poly) => {
-      const area =
-        ringArea(poly[0]) -
-        poly.slice(1).reduce((sum, r) => sum + ringArea(r), 0);
-      return area >= MIN_AREA;
-    });
-    if (kept.length === 0) continue;
     const list = visibleByColor.get(runs[i].color) ?? [];
-    list.push(...kept);
+    list.push(visible);
     visibleByColor.set(runs[i].color, list);
   }
 
-  const result = new Map<string, CleanPoly[]>();
-  for (const [color, polys] of Array.from(visibleByColor)) {
-    let merged: MultiPolygon;
-    try {
-      merged = unionAll(polys.map((p) => [p]));
-    } catch {
-      merged = polys;
-    }
-    result.set(color, polysFromMultiPolygon(merged, eps));
-  }
-  return result;
+  // Runs of one color can still touch each other.
+  return new Map(
+    Array.from(visibleByColor, ([color, regions]) => [
+      color,
+      toPolys(regions.length > 1 ? uniteAll(regions) : regions[0]),
+    ]),
+  );
 }
 
 // ===========================================================================
 // Public API
 // ===========================================================================
+
+/** The first point with real coordinates, since art can have `r="auto"`. */
+function firstPoint(shapesByColor: Map<string, Shape[]>): Vec2 | undefined {
+  for (const shapes of Array.from(shapesByColor.values())) {
+    for (const shape of shapes) {
+      const point = shape
+        .getPoints(1)
+        .find((p) => Number.isFinite(p.x) && Number.isFinite(p.y));
+      if (point) return point;
+    }
+  }
+  return undefined;
+}
 
 /** Build the per-color 3D meshes from a parsed SVG plus per-part settings. */
 export function processAnalysis(
@@ -719,19 +881,21 @@ export function processAnalysis(
   options: ProcessOptions = {},
 ): ColorMesh[] {
   const flatten = options.flatten ?? true;
-  // Cleanup epsilon in mm, well below FDM print resolution.
-  const eps = 1e-3;
+  // Measured from a point on the art, so a drawing far from its origin keeps
+  // its precision. Everything is centered on the plate at the end.
+  const origin = firstPoint(analysis.shapesByColor) ?? { x: 0, y: 0 };
+  const placement = { scale, origin };
 
   // 1. Every color's footprint as clean polygons.
   const polysByColor = new Map<string, CleanPoly[]>();
   if (flatten && analysis.layers) {
-    const flat = flattenLayers(analysis.layers, scale, eps);
+    const flat = flattenLayers(analysis.layers, placement);
     for (const color of Array.from(analysis.shapesByColor.keys())) {
       polysByColor.set(color, flat.get(color) ?? []);
     }
   } else {
     for (const [color, shapes] of Array.from(analysis.shapesByColor)) {
-      polysByColor.set(color, unionColorPolygons(shapes, scale, eps));
+      polysByColor.set(color, toPolys(regionOfShapes(shapes, placement)));
     }
   }
 

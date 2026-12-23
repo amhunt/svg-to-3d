@@ -9,6 +9,7 @@ import {
   FillRule,
   JoinType,
   PolyTree64,
+  area,
   areaPaths,
   booleanOpWithPolyTree,
   difference,
@@ -16,8 +17,10 @@ import {
   intersect,
   simplifyPath,
   union,
+  xor,
   type Path64,
   type Paths64,
+  type Point64,
   type PolyPath64,
 } from "clipper2-ts";
 
@@ -27,6 +30,8 @@ import type { Vec2 } from "../solids.js";
 const UNITS = 1e4;
 /** How far a rounded corner's chords may sit off the true arc, mm. */
 const ARC_TOLERANCE = 0.005;
+
+export { FillRule };
 
 /** A set of closed paths: outlines one way round, holes the other. */
 export type Region = Paths64;
@@ -48,13 +53,18 @@ const toPath = (ring: Vec2[], limit: number): Path64 => {
 
 /**
  * Rings in millimetres → a clean region, self-intersections and overlaps
- * resolved by the nonzero rule (what SVG fills and font outlines both use).
+ * resolved by the nonzero rule (what SVG fills and font outlines both use)
+ * unless `rule` says otherwise.
  * Coordinates are clamped to ±`limit` mm so that a shape drawn a kilometre
  * off the page can't push Clipper's integers past where they're exact.
  */
-export function regionOf(rings: Vec2[][], limit: number): Region {
+export function regionOf(
+  rings: Vec2[][],
+  limit: number,
+  rule = FillRule.NonZero,
+): Region {
   const paths = rings.map((r) => toPath(r, limit)).filter((p) => p.length >= 3);
-  return paths.length ? union(paths, FillRule.NonZero) : [];
+  return paths.length ? union(paths, rule) : [];
 }
 
 export function rectRegion(
@@ -80,20 +90,46 @@ export function rectRegion(
 export const unite = (a: Region, b: Region): Region =>
   a.length === 0 ? b : b.length === 0 ? a : union(a, b, FillRule.NonZero);
 
+/** Many regions at once, which is much quicker than two at a time. */
+export const uniteAll = (regions: Region[]): Region =>
+  union(regions.flat(), FillRule.NonZero);
+
 export const subtract = (a: Region, b: Region): Region =>
   a.length === 0 || b.length === 0 ? a : difference(a, b, FillRule.NonZero);
+
+/** What's in one region or the other but not both. */
+export const mismatch = (a: Region, b: Region): Region =>
+  a.length === 0 ? b : b.length === 0 ? a : xor(a, b, FillRule.NonZero);
 
 export const overlap = (a: Region, b: Region): Region =>
   a.length === 0 || b.length === 0 ? [] : intersect(a, b, FillRule.NonZero);
 
+/** Whether a path is on average less than `width` mm across. */
+export function isSliver(path: Path64, width: number): boolean {
+  let length = 0;
+  for (let i = 0; i < path.length; i++) {
+    const a = path[i];
+    const b = path[(i + 1) % path.length];
+    length += Math.hypot(b.x - a.x, b.y - a.y);
+  }
+  return Math.abs(area(path)) < (length / 2) * width * UNITS;
+}
+
+/** Rounding to Clipper's grid can turn a path thinner than this over, mm. */
+const GRID_SLIVER = 3e-4;
+
 /**
  * Move a region's boundary outward by `mm` (inward when negative), with
  * round corners unless `square`, which keeps a rectangle a rectangle.
+ *
+ * Clipper takes which side is solid from the lowest path. If that's a sliver
+ * that rounding has turned over, the whole region would go inside out, so
+ * those are left behind.
  */
 export function grow(region: Region, mm: number, square = false): Region {
   if (region.length === 0 || mm === 0) return region;
   return inflatePaths(
-    region,
+    region.filter((path) => !isSliver(path, GRID_SLIVER)),
     mm * UNITS,
     square ? JoinType.Miter : JoinType.Round,
     EndType.Polygon,
@@ -156,11 +192,58 @@ export const polyRegion = (poly: RegionPoly): Region => [
   ...poly.holes,
 ];
 
+/** Drop the points an outline can lose without moving more than `within` mm. */
+export const straighten = (
+  poly: RegionPoly,
+  within: number,
+): RegionPoly | null => {
+  const simplify = (path: Path64) => simplifyPath(path, within * UNITS, true);
+  const outline = simplify(poly.outline);
+  if (outline.length < 3) return null;
+  return {
+    outline,
+    holes: poly.holes.map(simplify).filter((h) => h.length >= 3),
+  };
+};
+
+/**
+ * Pull points less than `mm` apart together into one. An offset cuts the tip
+ * off a sharp corner and leaves an edge a few microns long there, which no
+ * chamfer fits on.
+ */
+export const sharpen = (poly: RegionPoly, mm: number): RegionPoly | null => {
+  const merge = (path: Path64): Path64 => {
+    const near = (a: Point64, b: Point64) =>
+      Math.hypot(b.x - a.x, b.y - a.y) < mm * UNITS;
+    // Start at the end of a longer edge, so no cluster is cut in two.
+    const start = path.findIndex((p, i) => !near(path.at(i - 1)!, p));
+    if (start < 0) return [];
+    const out: Path64 = [];
+    for (let i = 0; i < path.length;) {
+      const first = path[(start + i) % path.length];
+      let last = first;
+      for (i++; i < path.length; i++) {
+        const p = path[(start + i) % path.length];
+        if (!near(first, p)) break;
+        last = p;
+      }
+      out.push({
+        x: Math.round((first.x + last.x) / 2),
+        y: Math.round((first.y + last.y) / 2),
+      });
+    }
+    return out;
+  };
+  const outline = merge(poly.outline);
+  if (outline.length < 3) return null;
+  return {
+    outline,
+    holes: poly.holes.map(merge).filter((h) => h.length >= 3),
+  };
+};
+
 /** How far a finished outline may be straightened, mm. */
 const SIMPLIFY = 0.004;
-
-const tidyPath = (path: Path64): Path64 =>
-  simplifyPath(path, SIMPLIFY * UNITS, true);
 
 /**
  * Thin out a finished outline. An offset leaves a curve as hundreds of
@@ -169,14 +252,8 @@ const tidyPath = (path: Path64): Path64 =>
  * Keeping only the points that matter to within a few microns gives it
  * honest corners to work with, and changes nothing you could measure.
  */
-export const tidy = (poly: RegionPoly): RegionPoly | null => {
-  const outline = tidyPath(poly.outline);
-  if (outline.length < 3) return null;
-  return {
-    outline,
-    holes: poly.holes.map(tidyPath).filter((h) => h.length >= 3),
-  };
-};
+export const tidy = (poly: RegionPoly): RegionPoly | null =>
+  straighten(poly, SIMPLIFY);
 
 export const polyArea = (poly: RegionPoly): number => areaOf(polyRegion(poly));
 
