@@ -12,6 +12,7 @@ export type {
 export { buildStainedGlass } from "./build.js";
 export type {
   StainedGlass,
+  StainedGlassMount,
   StainedGlassOptions,
   StainedGlassPiece,
 } from "./build.js";
@@ -27,10 +28,12 @@ export {
 } from "./prompt.js";
 export type {
   BriefBox,
+  PanelShape,
   StainedGlassBrief,
   StainedGlassTargets,
 } from "./prompt.js";
 
+export { parseDesign } from "./design.js";
 export type { DesignRegion } from "./design.js";
 
 // So a sign can be made and saved from this entry alone

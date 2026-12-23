@@ -1,5 +1,5 @@
 import type { Vec2 } from "../solids.js";
-import { arcPoints, cubicPoints, quadPoints } from "./flatten.js";
+import { arcPoints, cubicPoints, quadPoints } from "../shared/flatten.js";
 
 // A reader for the one dialect of SVG a stained-glass design is written
 // in: filled shapes and stroked cut lines inside three named groups. It

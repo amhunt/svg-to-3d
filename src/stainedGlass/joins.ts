@@ -7,55 +7,18 @@
 // no ring of glass is left with lead trapped inside it.
 
 import type { Vec2 } from "../solids.js";
-import { pointsOf, regionOf } from "./clip.js";
-
-/** Nonzero winding test, the rule font outlines are filled by. */
-export const insideRings = (x: number, y: number, rings: Vec2[][]): boolean => {
-  let winding = 0;
-  for (const ring of rings) {
-    for (let i = 0, n = ring.length; i < n; i++) {
-      const a = ring[i];
-      const b = ring[(i + 1) % n];
-      if (a.y <= y === b.y <= y) continue;
-      const cross = (b.x - a.x) * (y - a.y) - (x - a.x) * (b.y - a.y);
-      if (b.y > a.y ? cross > 0 : cross < 0) winding += b.y > a.y ? 1 : -1;
-    }
-  }
-  return winding !== 0;
-};
-
-const signedArea = (ring: Vec2[]): number => {
-  let a = 0;
-  for (let i = 0, n = ring.length; i < n; i++) {
-    const p = ring[i];
-    const q = ring[(i + 1) % n];
-    a += p.x * q.y - q.x * p.y;
-  }
-  return a / 2;
-};
-
-const ringLength = (ring: Vec2[]): number => {
-  let l = 0;
-  for (let i = 0, n = ring.length; i < n; i++) {
-    const p = ring[i];
-    const q = ring[(i + 1) % n];
-    l += Math.hypot(q.x - p.x, q.y - p.y);
-  }
-  return l;
-};
+import { pointsOf, regionOf } from "../shared/clip.js";
+import {
+  insideRings,
+  ringArea as signedArea,
+  strokeWidthOf,
+} from "../shared/rings.js";
 
 const sub = (a: Vec2, b: Vec2): Vec2 => ({ x: a.x - b.x, y: a.y - b.y });
 const len = (v: Vec2): number => Math.hypot(v.x, v.y);
 const unit = (v: Vec2): Vec2 => {
   const l = len(v) || 1;
   return { x: v.x / l, y: v.y / l };
-};
-
-/** The stroke width of anything long and thin: twice its area over its perimeter. */
-export const strokeWidthOf = (rings: Vec2[][]): number => {
-  const area = Math.abs(rings.reduce((sum, r) => sum + signedArea(r), 0));
-  const perimeter = rings.reduce((sum, r) => sum + ringLength(r), 0);
-  return perimeter > 0 ? (2 * area) / perimeter : 0;
 };
 
 /**

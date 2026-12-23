@@ -1,4 +1,4 @@
-// Every boolean and every offset the stained-glass path does goes through
+// Every boolean and every offset the flat-geometry code does goes through
 // this file, so Clipper2 stays one import deep. Regions live in Clipper's
 // integer space the whole way through the build (1 unit = 0.1 µm, the same
 // grid the mesh welder snaps to) and only become millimetres at the ends.

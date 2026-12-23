@@ -1,0 +1,2191 @@
+{
+ "layouts": {
+  "\"ILO\" shards 2": {
+   "layout": "9a1c0e523f70ef482765bdea",
+   "brief": "3b1c1076ba37fe459467d7f6"
+  },
+  "\"ILO\" shards 6": {
+   "layout": "f784b88844fa6f3640c2a9c3",
+   "brief": "a8378cbc9cef2f7b49fd19cf"
+  },
+  "\"ILO\" shards 10": {
+   "layout": "9e1f931a419174af3915338a",
+   "brief": "2f0792bca30c8bb7ef1d6a56"
+  },
+  "\"LEO\" shards 2": {
+   "layout": "4608b1ef93694531389470fd",
+   "brief": "88a27fbe1a045eedc8daf195"
+  },
+  "\"LEO\" shards 6": {
+   "layout": "eae3e8881bcdf1bb82c09046",
+   "brief": "3187ee77356e9867fa369280"
+  },
+  "\"LEO\" shards 10": {
+   "layout": "57304a85778e3ed8faf02552",
+   "brief": "e43af81711b01ba101994837"
+  },
+  "\"OIL EL\" shards 2": {
+   "layout": "4db905da2695e4975b6ffe57",
+   "brief": "7edcb65ee360011af89d1c5f"
+  },
+  "\"OIL EL\" shards 6": {
+   "layout": "55683f8529188be834de2504",
+   "brief": "c2d515409ec25f72ab4b8b65"
+  },
+  "\"OIL EL\" shards 10": {
+   "layout": "5988d1ec95a701eb2caf719a",
+   "brief": "8bda1e2b4477ff8668642de1"
+  },
+  "\"\" shards 2": {
+   "layout": "4991b22aaa495a0537f1e7f0",
+   "brief": "1d2ac50feff5b87436c32352"
+  },
+  "\"\" shards 6": {
+   "layout": "d6f6e6077b5cf0597dbabad7",
+   "brief": "ddb0ba3ff09376a83207a3da"
+  },
+  "\"\" shards 10": {
+   "layout": "018e0b5d192f5a6e91ba8591",
+   "brief": "01252a67d840fe702311f557"
+  }
+ },
+ "prompts": {
+  "\"ILO\" shards 2": {
+   "plain": {
+    "system": "603198c7450a19e5d88b9cb3",
+    "user": "Panel 200 x 135.7 mm. Glass area x 3.7-196.3, y 3.7-132.\nBand x 37.9-162.1, y 37.9-97.8.\nLetters:\nI x 37.9-63.6 y 37.9-97.8\nL x 65.8-108.6 y 37.9-97.8\nO x 110.8-162.1 y 37.9-97.8\nLetter map of the band, 1 character = 7.5 mm, # = letter:\n#######...#######\n#######...#######\n#######...##...##\n#######...##...##\n#######...##...##\n############...##\n#################\n#################\nLead is 2.2 mm wide and glass narrower than 3 mm is lost, so keep lines at least 6.6 mm apart and meet edges at no less than 35 degrees.\nPalette: #cd000e #fdbc00 #3c8dea\nColors: letters #cd000e, band #fdbc00, ground #3c8dea.\nTargets: about 9 background pieces.\nTheme: none: pick a composition, no motif"
+   },
+   "notes": {
+    "system": "603198c7450a19e5d88b9cb3",
+    "user": "Panel 200 x 135.7 mm. Glass area x 3.7-196.3, y 3.7-132.\nBand x 37.9-162.1, y 37.9-97.8.\nLetters:\nI x 37.9-63.6 y 37.9-97.8\nL x 65.8-108.6 y 37.9-97.8\nO x 110.8-162.1 y 37.9-97.8\nLetter map of the band, 1 character = 7.5 mm, # = letter:\n#######...#######\n#######...#######\n#######...##...##\n#######...##...##\n#######...##...##\n############...##\n#################\n#################\nLead is 2.2 mm wide and glass narrower than 3 mm is lost, so keep lines at least 6.6 mm apart and meet edges at no less than 35 degrees.\nPalette: #cd000e #fdbc00 #3c8dea\nColors: letters #cd000e, band #fdbc00, ground #3c8dea.\nTargets: about 9 background pieces.\nTheme: a sun rising behind the letters"
+   }
+  },
+  "\"ILO\" shards 6": {
+   "plain": {
+    "system": "603198c7450a19e5d88b9cb3",
+    "user": "Panel 200 x 135.7 mm. Glass area x 3.7-196.3, y 3.7-132.\nBand x 37.9-162.1, y 37.9-97.8.\nLetters:\nI x 37.9-63.6 y 37.9-97.8\nL x 65.8-108.6 y 37.9-97.8\nO x 110.8-162.1 y 37.9-97.8\nLetter map of the band, 1 character = 7.5 mm, # = letter:\n#######...#######\n#######...#######\n#######...##...##\n#######...##...##\n#######...##...##\n############...##\n#################\n#################\nLead is 2.2 mm wide and glass narrower than 3 mm is lost, so keep lines at least 6.6 mm apart and meet edges at no less than 35 degrees.\nPalette: #cd000e #fdbc00 #3c8dea\nColors: letters #cd000e, band #fdbc00, ground #3c8dea.\nTargets: about 31 background pieces.\nTheme: none: pick a composition, no motif"
+   },
+   "notes": {
+    "system": "603198c7450a19e5d88b9cb3",
+    "user": "Panel 200 x 135.7 mm. Glass area x 3.7-196.3, y 3.7-132.\nBand x 37.9-162.1, y 37.9-97.8.\nLetters:\nI x 37.9-63.6 y 37.9-97.8\nL x 65.8-108.6 y 37.9-97.8\nO x 110.8-162.1 y 37.9-97.8\nLetter map of the band, 1 character = 7.5 mm, # = letter:\n#######...#######\n#######...#######\n#######...##...##\n#######...##...##\n#######...##...##\n############...##\n#################\n#################\nLead is 2.2 mm wide and glass narrower than 3 mm is lost, so keep lines at least 6.6 mm apart and meet edges at no less than 35 degrees.\nPalette: #cd000e #fdbc00 #3c8dea\nColors: letters #cd000e, band #fdbc00, ground #3c8dea.\nTargets: about 31 background pieces.\nTheme: a sun rising behind the letters"
+   }
+  },
+  "\"ILO\" shards 10": {
+   "plain": {
+    "system": "603198c7450a19e5d88b9cb3",
+    "user": "Panel 200 x 135.7 mm. Glass area x 3.7-196.3, y 3.7-132.\nBand x 37.9-162.1, y 37.9-97.8.\nLetters:\nI x 37.9-63.6 y 37.9-97.8\nL x 65.8-108.6 y 37.9-97.8\nO x 110.8-162.1 y 37.9-97.8\nLetter map of the band, 1 character = 7.5 mm, # = letter:\n#######...#######\n#######...#######\n#######...##...##\n#######...##...##\n#######...##...##\n############...##\n#################\n#################\nLead is 2.2 mm wide and glass narrower than 3 mm is lost, so keep lines at least 6.6 mm apart and meet edges at no less than 35 degrees.\nPalette: #cd000e #fdbc00 #3c8dea\nColors: letters #cd000e, band #fdbc00, ground #3c8dea.\nTargets: about 68 background pieces.\nTheme: none: pick a composition, no motif"
+   },
+   "notes": {
+    "system": "603198c7450a19e5d88b9cb3",
+    "user": "Panel 200 x 135.7 mm. Glass area x 3.7-196.3, y 3.7-132.\nBand x 37.9-162.1, y 37.9-97.8.\nLetters:\nI x 37.9-63.6 y 37.9-97.8\nL x 65.8-108.6 y 37.9-97.8\nO x 110.8-162.1 y 37.9-97.8\nLetter map of the band, 1 character = 7.5 mm, # = letter:\n#######...#######\n#######...#######\n#######...##...##\n#######...##...##\n#######...##...##\n############...##\n#################\n#################\nLead is 2.2 mm wide and glass narrower than 3 mm is lost, so keep lines at least 6.6 mm apart and meet edges at no less than 35 degrees.\nPalette: #cd000e #fdbc00 #3c8dea\nColors: letters #cd000e, band #fdbc00, ground #3c8dea.\nTargets: about 68 background pieces.\nTheme: a sun rising behind the letters"
+   }
+  },
+  "\"LEO\" shards 2": {
+   "plain": {
+    "system": "603198c7450a19e5d88b9cb3",
+    "user": "Panel 200 x 120.3 mm. Glass area x 3.7-196.3, y 3.7-116.6.\nBand x 33.8-166.2, y 33.8-86.5.\nLetters:\nL x 33.8-71.4 y 33.8-86.5\nE x 73.6-118.8 y 33.8-86.5\nO x 121-166.2 y 33.8-86.5\nLetter map of the band, 1 character = 6.6 mm, # = letter:\n###...##############\n###...##############\n###...#########...##\n###...#########...##\n###...#########...##\n###############...##\n####################\n####################\nLead is 2.2 mm wide and glass narrower than 3 mm is lost, so keep lines at least 6.6 mm apart and meet edges at no less than 35 degrees.\nPalette: #cd000e #fdbc00 #3c8dea\nColors: letters #cd000e, band #fdbc00, ground #3c8dea.\nTargets: about 9 background pieces.\nTheme: none: pick a composition, no motif"
+   },
+   "notes": {
+    "system": "603198c7450a19e5d88b9cb3",
+    "user": "Panel 200 x 120.3 mm. Glass area x 3.7-196.3, y 3.7-116.6.\nBand x 33.8-166.2, y 33.8-86.5.\nLetters:\nL x 33.8-71.4 y 33.8-86.5\nE x 73.6-118.8 y 33.8-86.5\nO x 121-166.2 y 33.8-86.5\nLetter map of the band, 1 character = 6.6 mm, # = letter:\n###...##############\n###...##############\n###...#########...##\n###...#########...##\n###...#########...##\n###############...##\n####################\n####################\nLead is 2.2 mm wide and glass narrower than 3 mm is lost, so keep lines at least 6.6 mm apart and meet edges at no less than 35 degrees.\nPalette: #cd000e #fdbc00 #3c8dea\nColors: letters #cd000e, band #fdbc00, ground #3c8dea.\nTargets: about 9 background pieces.\nTheme: a sun rising behind the letters"
+   }
+  },
+  "\"LEO\" shards 6": {
+   "plain": {
+    "system": "603198c7450a19e5d88b9cb3",
+    "user": "Panel 200 x 120.3 mm. Glass area x 3.7-196.3, y 3.7-116.6.\nBand x 33.8-166.2, y 33.8-86.5.\nLetters:\nL x 33.8-71.4 y 33.8-86.5\nE x 73.6-118.8 y 33.8-86.5\nO x 121-166.2 y 33.8-86.5\nLetter map of the band, 1 character = 6.6 mm, # = letter:\n###...##############\n###...##############\n###...#########...##\n###...#########...##\n###...#########...##\n###############...##\n####################\n####################\nLead is 2.2 mm wide and glass narrower than 3 mm is lost, so keep lines at least 6.6 mm apart and meet edges at no less than 35 degrees.\nPalette: #cd000e #fdbc00 #3c8dea\nColors: letters #cd000e, band #fdbc00, ground #3c8dea.\nTargets: about 31 background pieces.\nTheme: none: pick a composition, no motif"
+   },
+   "notes": {
+    "system": "603198c7450a19e5d88b9cb3",
+    "user": "Panel 200 x 120.3 mm. Glass area x 3.7-196.3, y 3.7-116.6.\nBand x 33.8-166.2, y 33.8-86.5.\nLetters:\nL x 33.8-71.4 y 33.8-86.5\nE x 73.6-118.8 y 33.8-86.5\nO x 121-166.2 y 33.8-86.5\nLetter map of the band, 1 character = 6.6 mm, # = letter:\n###...##############\n###...##############\n###...#########...##\n###...#########...##\n###...#########...##\n###############...##\n####################\n####################\nLead is 2.2 mm wide and glass narrower than 3 mm is lost, so keep lines at least 6.6 mm apart and meet edges at no less than 35 degrees.\nPalette: #cd000e #fdbc00 #3c8dea\nColors: letters #cd000e, band #fdbc00, ground #3c8dea.\nTargets: about 31 background pieces.\nTheme: a sun rising behind the letters"
+   }
+  },
+  "\"LEO\" shards 10": {
+   "plain": {
+    "system": "603198c7450a19e5d88b9cb3",
+    "user": "Panel 200 x 120.3 mm. Glass area x 3.7-196.3, y 3.7-116.6.\nBand x 33.8-166.2, y 33.8-86.5.\nLetters:\nL x 33.8-71.4 y 33.8-86.5\nE x 73.6-118.8 y 33.8-86.5\nO x 121-166.2 y 33.8-86.5\nLetter map of the band, 1 character = 6.6 mm, # = letter:\n###...##############\n###...##############\n###...#########...##\n###...#########...##\n###...#########...##\n###############...##\n####################\n####################\nLead is 2.2 mm wide and glass narrower than 3 mm is lost, so keep lines at least 6.6 mm apart and meet edges at no less than 35 degrees.\nPalette: #cd000e #fdbc00 #3c8dea\nColors: letters #cd000e, band #fdbc00, ground #3c8dea.\nTargets: about 68 background pieces.\nTheme: none: pick a composition, no motif"
+   },
+   "notes": {
+    "system": "603198c7450a19e5d88b9cb3",
+    "user": "Panel 200 x 120.3 mm. Glass area x 3.7-196.3, y 3.7-116.6.\nBand x 33.8-166.2, y 33.8-86.5.\nLetters:\nL x 33.8-71.4 y 33.8-86.5\nE x 73.6-118.8 y 33.8-86.5\nO x 121-166.2 y 33.8-86.5\nLetter map of the band, 1 character = 6.6 mm, # = letter:\n###...##############\n###...##############\n###...#########...##\n###...#########...##\n###...#########...##\n###############...##\n####################\n####################\nLead is 2.2 mm wide and glass narrower than 3 mm is lost, so keep lines at least 6.6 mm apart and meet edges at no less than 35 degrees.\nPalette: #cd000e #fdbc00 #3c8dea\nColors: letters #cd000e, band #fdbc00, ground #3c8dea.\nTargets: about 68 background pieces.\nTheme: a sun rising behind the letters"
+   }
+  },
+  "\"OIL EL\" shards 2": {
+   "plain": {
+    "system": "603198c7450a19e5d88b9cb3",
+    "user": "Panel 200 x 84.2 mm. Glass area x 3.7-196.3, y 3.7-80.5.\nBand x 24.2-175.9, y 24.2-60.\nLetters:\nO x 24.2-54.9 y 24.2-60\nI x 57.1-72.5 y 24.2-60\nL x 74.7-100.3 y 24.2-60\nE x 117.3-148 y 24.2-60\nL x 150.2-175.9 y 24.2-60\nLetter map of the band, 1 character = 4.5 mm, # = letter:\n##############.......##########...\n##############.......##########...\n##...#########.......##########...\n##...#########.......##########...\n##...#########.......##########...\n##...############....#############\n#################....#############\n#################....#############\nLead is 2.2 mm wide and glass narrower than 3 mm is lost, so keep lines at least 6.6 mm apart and meet edges at no less than 35 degrees.\nPalette: #cd000e #fdbc00 #3c8dea\nColors: letters #cd000e, band #fdbc00, ground #3c8dea.\nTargets: about 9 background pieces.\nTheme: none: pick a composition, no motif"
+   },
+   "notes": {
+    "system": "603198c7450a19e5d88b9cb3",
+    "user": "Panel 200 x 84.2 mm. Glass area x 3.7-196.3, y 3.7-80.5.\nBand x 24.2-175.9, y 24.2-60.\nLetters:\nO x 24.2-54.9 y 24.2-60\nI x 57.1-72.5 y 24.2-60\nL x 74.7-100.3 y 24.2-60\nE x 117.3-148 y 24.2-60\nL x 150.2-175.9 y 24.2-60\nLetter map of the band, 1 character = 4.5 mm, # = letter:\n##############.......##########...\n##############.......##########...\n##...#########.......##########...\n##...#########.......##########...\n##...#########.......##########...\n##...############....#############\n#################....#############\n#################....#############\nLead is 2.2 mm wide and glass narrower than 3 mm is lost, so keep lines at least 6.6 mm apart and meet edges at no less than 35 degrees.\nPalette: #cd000e #fdbc00 #3c8dea\nColors: letters #cd000e, band #fdbc00, ground #3c8dea.\nTargets: about 9 background pieces.\nTheme: a sun rising behind the letters"
+   }
+  },
+  "\"OIL EL\" shards 6": {
+   "plain": {
+    "system": "603198c7450a19e5d88b9cb3",
+    "user": "Panel 200 x 84.2 mm. Glass area x 3.7-196.3, y 3.7-80.5.\nBand x 24.2-175.9, y 24.2-60.\nLetters:\nO x 24.2-54.9 y 24.2-60\nI x 57.1-72.5 y 24.2-60\nL x 74.7-100.3 y 24.2-60\nE x 117.3-148 y 24.2-60\nL x 150.2-175.9 y 24.2-60\nLetter map of the band, 1 character = 4.5 mm, # = letter:\n##############.......##########...\n##############.......##########...\n##...#########.......##########...\n##...#########.......##########...\n##...#########.......##########...\n##...############....#############\n#################....#############\n#################....#############\nLead is 2.2 mm wide and glass narrower than 3 mm is lost, so keep lines at least 6.6 mm apart and meet edges at no less than 35 degrees.\nPalette: #cd000e #fdbc00 #3c8dea\nColors: letters #cd000e, band #fdbc00, ground #3c8dea.\nTargets: about 31 background pieces.\nTheme: none: pick a composition, no motif"
+   },
+   "notes": {
+    "system": "603198c7450a19e5d88b9cb3",
+    "user": "Panel 200 x 84.2 mm. Glass area x 3.7-196.3, y 3.7-80.5.\nBand x 24.2-175.9, y 24.2-60.\nLetters:\nO x 24.2-54.9 y 24.2-60\nI x 57.1-72.5 y 24.2-60\nL x 74.7-100.3 y 24.2-60\nE x 117.3-148 y 24.2-60\nL x 150.2-175.9 y 24.2-60\nLetter map of the band, 1 character = 4.5 mm, # = letter:\n##############.......##########...\n##############.......##########...\n##...#########.......##########...\n##...#########.......##########...\n##...#########.......##########...\n##...############....#############\n#################....#############\n#################....#############\nLead is 2.2 mm wide and glass narrower than 3 mm is lost, so keep lines at least 6.6 mm apart and meet edges at no less than 35 degrees.\nPalette: #cd000e #fdbc00 #3c8dea\nColors: letters #cd000e, band #fdbc00, ground #3c8dea.\nTargets: about 31 background pieces.\nTheme: a sun rising behind the letters"
+   }
+  },
+  "\"OIL EL\" shards 10": {
+   "plain": {
+    "system": "603198c7450a19e5d88b9cb3",
+    "user": "Panel 200 x 84.2 mm. Glass area x 3.7-196.3, y 3.7-80.5.\nBand x 24.2-175.9, y 24.2-60.\nLetters:\nO x 24.2-54.9 y 24.2-60\nI x 57.1-72.5 y 24.2-60\nL x 74.7-100.3 y 24.2-60\nE x 117.3-148 y 24.2-60\nL x 150.2-175.9 y 24.2-60\nLetter map of the band, 1 character = 4.5 mm, # = letter:\n##############.......##########...\n##############.......##########...\n##...#########.......##########...\n##...#########.......##########...\n##...#########.......##########...\n##...############....#############\n#################....#############\n#################....#############\nLead is 2.2 mm wide and glass narrower than 3 mm is lost, so keep lines at least 6.6 mm apart and meet edges at no less than 35 degrees.\nPalette: #cd000e #fdbc00 #3c8dea\nColors: letters #cd000e, band #fdbc00, ground #3c8dea.\nTargets: about 68 background pieces.\nTheme: none: pick a composition, no motif"
+   },
+   "notes": {
+    "system": "603198c7450a19e5d88b9cb3",
+    "user": "Panel 200 x 84.2 mm. Glass area x 3.7-196.3, y 3.7-80.5.\nBand x 24.2-175.9, y 24.2-60.\nLetters:\nO x 24.2-54.9 y 24.2-60\nI x 57.1-72.5 y 24.2-60\nL x 74.7-100.3 y 24.2-60\nE x 117.3-148 y 24.2-60\nL x 150.2-175.9 y 24.2-60\nLetter map of the band, 1 character = 4.5 mm, # = letter:\n##############.......##########...\n##############.......##########...\n##...#########.......##########...\n##...#########.......##########...\n##...#########.......##########...\n##...############....#############\n#################....#############\n#################....#############\nLead is 2.2 mm wide and glass narrower than 3 mm is lost, so keep lines at least 6.6 mm apart and meet edges at no less than 35 degrees.\nPalette: #cd000e #fdbc00 #3c8dea\nColors: letters #cd000e, band #fdbc00, ground #3c8dea.\nTargets: about 68 background pieces.\nTheme: a sun rising behind the letters"
+   }
+  },
+  "\"\" shards 2": {
+   "plain": {
+    "system": "603198c7450a19e5d88b9cb3",
+    "user": "Panel 200 x 66.7 mm. Glass area x 3.7-196.3, y 3.7-63.\nNo word on this panel: leave the \"band\" and \"letters\" groups empty.\nLead is 2.2 mm wide and glass narrower than 3 mm is lost, so keep lines at least 6.6 mm apart and meet edges at no less than 35 degrees.\nPalette: #cd000e #fdbc00 #3c8dea\nColors: ground #3c8dea, the rest as accents.\nTargets: about 9 background pieces.\nTheme: none: pick a composition, no motif"
+   },
+   "notes": {
+    "system": "603198c7450a19e5d88b9cb3",
+    "user": "Panel 200 x 66.7 mm. Glass area x 3.7-196.3, y 3.7-63.\nNo word on this panel: leave the \"band\" and \"letters\" groups empty.\nLead is 2.2 mm wide and glass narrower than 3 mm is lost, so keep lines at least 6.6 mm apart and meet edges at no less than 35 degrees.\nPalette: #cd000e #fdbc00 #3c8dea\nColors: ground #3c8dea, the rest as accents.\nTargets: about 9 background pieces.\nTheme: a sun rising behind the letters"
+   }
+  },
+  "\"\" shards 6": {
+   "plain": {
+    "system": "603198c7450a19e5d88b9cb3",
+    "user": "Panel 200 x 66.7 mm. Glass area x 3.7-196.3, y 3.7-63.\nNo word on this panel: leave the \"band\" and \"letters\" groups empty.\nLead is 2.2 mm wide and glass narrower than 3 mm is lost, so keep lines at least 6.6 mm apart and meet edges at no less than 35 degrees.\nPalette: #cd000e #fdbc00 #3c8dea\nColors: ground #3c8dea, the rest as accents.\nTargets: about 31 background pieces.\nTheme: none: pick a composition, no motif"
+   },
+   "notes": {
+    "system": "603198c7450a19e5d88b9cb3",
+    "user": "Panel 200 x 66.7 mm. Glass area x 3.7-196.3, y 3.7-63.\nNo word on this panel: leave the \"band\" and \"letters\" groups empty.\nLead is 2.2 mm wide and glass narrower than 3 mm is lost, so keep lines at least 6.6 mm apart and meet edges at no less than 35 degrees.\nPalette: #cd000e #fdbc00 #3c8dea\nColors: ground #3c8dea, the rest as accents.\nTargets: about 31 background pieces.\nTheme: a sun rising behind the letters"
+   }
+  },
+  "\"\" shards 10": {
+   "plain": {
+    "system": "603198c7450a19e5d88b9cb3",
+    "user": "Panel 200 x 66.7 mm. Glass area x 3.7-196.3, y 3.7-63.\nNo word on this panel: leave the \"band\" and \"letters\" groups empty.\nLead is 2.2 mm wide and glass narrower than 3 mm is lost, so keep lines at least 6.6 mm apart and meet edges at no less than 35 degrees.\nPalette: #cd000e #fdbc00 #3c8dea\nColors: ground #3c8dea, the rest as accents.\nTargets: about 68 background pieces.\nTheme: none: pick a composition, no motif"
+   },
+   "notes": {
+    "system": "603198c7450a19e5d88b9cb3",
+    "user": "Panel 200 x 66.7 mm. Glass area x 3.7-196.3, y 3.7-63.\nNo word on this panel: leave the \"band\" and \"letters\" groups empty.\nLead is 2.2 mm wide and glass narrower than 3 mm is lost, so keep lines at least 6.6 mm apart and meet edges at no less than 35 degrees.\nPalette: #cd000e #fdbc00 #3c8dea\nColors: ground #3c8dea, the rest as accents.\nTargets: about 68 background pieces.\nTheme: a sun rising behind the letters"
+   }
+  }
+ },
+ "systems": {
+  "603198c7450a19e5d88b9cb3": "You design leaded stained-glass panels as SVG. A program turns your drawing into glass and lead: it puts lead of the correct width along every edge where two shapes meet and along every cut line, and it adds the frame and the exact letter outlines. Never draw lead, outlines or letterforms.\n\nReply with one <svg> element only. No markdown, comments, <style>, <defs>, <text>, transform, gradients or opacity.\n\nFormat\n- <svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 W H\">, in millimetres, at most one decimal.\n- Three groups in this order: <g id=\"background\">, <g id=\"band\">, <g id=\"letters\">.\n- Paint: path, polygon, rect, circle or ellipse with fill set to a palette hex. Path commands M L C Q A Z, absolute. Later shapes cover earlier ones, so overlap generously instead of matching edges. Two touching shapes are two pieces of glass, even in the same color.\n- Cut: <path fill=\"none\" stroke=\"#000\" d=\"...\"/>, a line where glass is split. It splits only its own group.\n- Every attribute value in double quotes.\n\nGroups\n- background: first a rect covering the viewBox in the ground color, then the composition. The band hides what is under it, so lines may run behind it.\n- band: one rect over the band box in one flat color that contrasts with the letters. No cuts.\n- letters: one rect over the band box in the letter color. The program already leads each letter where its strokes join; add no cuts unless the theme asks for it.\n\nHow glass is designed (follow all of these)\n- Build the background from the word outwards. Carry the band's edges or corners on to the frame, so the word sits in the structure instead of floating on it, then divide each area.\n- Every lead line ends on another lead line, the band, or the frame. A cut never stops in the middle of glass: run it a little past the line it ends on, and no further.\n- Lines meet in T-junctions. Avoid crossings, and never let more than three lines meet at a point.\n- Pieces are compact and roughly convex: no slivers, no long thin tapers, nothing longer than three times its width, no hourglass shapes, no deep inside curves. Where lines meet at a sharp angle, add a line from the point.\n- Pieces in one area are similar in size, and sizes change gradually.\n- Keep lines simple: straight lines or one gentle curve each, no wiggles.\n- Color: one ground color covers most of the background. Pick out about one piece in five in the other colors, spaced out, never two accent pieces side by side, and repeat them with a rhythm (both corners, both ends) rather than at random. Every palette color appears somewhere.\n- Strongest contrast between the letters and the band; the background frames them and doesn't compete.\n\nCompositions that work (choose one unless the theme says otherwise)\n- Shards: the band's two ends carried to the top and bottom of the frame, a few long gentle curves across the background, and the large pieces between them divided by short cuts that end on those curves.\n- Border: a strip of glass inside the frame, cut into equal lengths, a square jewel in each corner; the field between it and the band mitred from the band's corners to the strip's corners and divided symmetrically.\n- Halo: one to three rings round the band (rounded rectangles), each cut by short rays square to the band, every other ring's rays shifted half a step; rays alternate a light color with the ground.\n- A theme motif (a sun, a wave, leaves) goes behind the word in one or two large simple shapes, divided like everything else.\n\nExample for a 100 x 40 panel, band x 18-82 y 11-29 (shards):\n<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 40\"><g id=\"background\"><rect width=\"100\" height=\"40\" fill=\"#3c8dea\"/><path d=\"M82 40 L82 24 C90 27 96 28 105 25 L105 45 Z\" fill=\"#fdbc00\"/><path d=\"M-5 -5 L18.5 -5 L18.5 1 L-5 14 Z\" fill=\"#cd000e\"/><path fill=\"none\" stroke=\"#000\" d=\"M18 -5 L18 45\"/><path fill=\"none\" stroke=\"#000\" d=\"M82 -5 L82 45\"/><path fill=\"none\" stroke=\"#000\" d=\"M-5 22 C4 20 10 24 18.5 21\"/><path fill=\"none\" stroke=\"#000\" d=\"M40 -1 C42 4 44 8 44 11.5\"/><path fill=\"none\" stroke=\"#000\" d=\"M60 -1 C58 4 57 8 58 11.5\"/><path fill=\"none\" stroke=\"#000\" d=\"M50 28.5 C50 34 48 37 47 41\"/><path fill=\"none\" stroke=\"#000\" d=\"M81.5 10 C90 11 96 14 105 12\"/></g><g id=\"band\"><rect x=\"18\" y=\"11\" width=\"64\" height=\"18\" fill=\"#fdbc00\"/></g><g id=\"letters\"><rect x=\"18\" y=\"11\" width=\"64\" height=\"18\" fill=\"#cd000e\"/></g></svg>"
+ },
+ "builds": {
+  "\"ILO\" shards 2 border seed 1": {
+   "starter": "8484208b6e07c8de3e9d9d0e",
+   "svg": "1a42e62baf44074bca5875f7",
+   "meshes": [
+    "c6708de394070d701ea9d3c3",
+    "06d5399fa56c8610e7816e0f",
+    "a51afc2aa375039fae01a6e9",
+    "0f8c5e42ac75b5b4efc758c3"
+   ],
+   "size": {
+    "width": 200,
+    "height": 135.6636942675159,
+    "thickness": 1.6
+   },
+   "stats": "3e4fb2ee617523f5c20f1cfb",
+   "pieces": "d69aec6c0f4f8259819126c8",
+   "warnings": [
+    "bridged"
+   ]
+  },
+  "\"ILO\" shards 2 border seed 2": {
+   "starter": "cc70096245914738c3cdf21c",
+   "svg": "118e3e4ce16c80ea9d5b0f4a",
+   "meshes": [
+    "10495d9b9269ffeb2c761ee5",
+    "06d5399fa56c8610e7816e0f",
+    "f918ee9757ba7ec604b2b543",
+    "27aa8dab537f552261ef1880"
+   ],
+   "size": {
+    "width": 200,
+    "height": 135.6636942675159,
+    "thickness": 1.6
+   },
+   "stats": "06277c690bad438be2567dad",
+   "pieces": "fbc407145da2baf9e58b1861",
+   "warnings": [
+    "bridged"
+   ]
+  },
+  "\"ILO\" shards 2 border seed 3": {
+   "starter": "7745756e27d8f49cf7a6b69c",
+   "svg": "32041a7372ac6629700e0d3e",
+   "meshes": [
+    "b06b31acf750775f0660c6bc",
+    "45f6c55b9600ee16132689c9",
+    "9bcf5c7cde412ac2fb07bfe9",
+    "e100fbd3a77057a7d36a2d6c"
+   ],
+   "size": {
+    "width": 200,
+    "height": 135.6636942675159,
+    "thickness": 1.6
+   },
+   "stats": "616aca4b3add3cd01b6be74a",
+   "pieces": "5ce5f3f0a89a6488eb5be3a2",
+   "warnings": [
+    "bridged"
+   ]
+  },
+  "\"ILO\" shards 2 shards seed 1": {
+   "starter": "1b680dd0be2acc48d5a5e3fd",
+   "svg": "bdb85f554522a433f1fe63a7",
+   "meshes": [
+    "4bf93f54e9b94dc9b2255150",
+    "59a74241ee5e71a2e5a7e654",
+    "25d11bc9bf9c481fe9d1377d",
+    "99c070120aa625fb0748d303"
+   ],
+   "size": {
+    "width": 200,
+    "height": 135.6636942675159,
+    "thickness": 1.6
+   },
+   "stats": "7006d69dcff3f806efd38bf8",
+   "pieces": "b6ac1155cb920114d1b25e2e",
+   "warnings": [
+    "bridged"
+   ]
+  },
+  "\"ILO\" shards 2 shards seed 2": {
+   "starter": "9a6cca9a0c5ba67c3e707f26",
+   "svg": "9e395d10d02986f8c9dcd39f",
+   "meshes": [
+    "dcda4460e47662cb39d9c274",
+    "c729f0271e67b6296d3dc0d2",
+    "1627924a25af1111322067f9",
+    "2608dd6cf309f2a5e7a6eb5d"
+   ],
+   "size": {
+    "width": 200,
+    "height": 135.6636942675159,
+    "thickness": 1.6
+   },
+   "stats": "785e41f61d282278e140b5f5",
+   "pieces": "2c82cd1ced0eb9e2ab9a68a5",
+   "warnings": [
+    "bridged"
+   ]
+  },
+  "\"ILO\" shards 2 shards seed 3": {
+   "starter": "b74bbe2491c54f71fe2879a4",
+   "svg": "1632624f6ab6c365f75f4b18",
+   "meshes": [
+    "deb1ffbe988c1bf26e8fd09f",
+    "c081f5a0b2f4873c884be430",
+    "bf4be6c7f69e141e4a7224f2",
+    "9c2c148f35fc7423d9983d12"
+   ],
+   "size": {
+    "width": 200,
+    "height": 135.6636942675159,
+    "thickness": 1.6
+   },
+   "stats": "cc4fc8b1366c580a98499d2d",
+   "pieces": "d5df8811b05a0d42aa25babb",
+   "warnings": [
+    "bridged"
+   ]
+  },
+  "\"ILO\" shards 2 halo seed 1": {
+   "starter": "d7578caa89d25df2657d40b6",
+   "svg": "4b4e011119aa0236570fc817",
+   "meshes": [
+    "b4a997426d796b87850ea6b3",
+    "8254b01ec6f26435b7f603ec",
+    "b91005de4d7c99e0132bd8d0",
+    "afd69020e2fe628732ba5f8b"
+   ],
+   "size": {
+    "width": 200,
+    "height": 135.6636942675159,
+    "thickness": 1.6
+   },
+   "stats": "50e0f6a31bacf2f55c6d77c3",
+   "pieces": "26d16c0ed6a32f8d63392c5f",
+   "warnings": [
+    "bridged"
+   ]
+  },
+  "\"ILO\" shards 2 halo seed 2": {
+   "starter": "d7578caa89d25df2657d40b6",
+   "svg": "4b4e011119aa0236570fc817",
+   "meshes": [
+    "b4a997426d796b87850ea6b3",
+    "8254b01ec6f26435b7f603ec",
+    "b91005de4d7c99e0132bd8d0",
+    "afd69020e2fe628732ba5f8b"
+   ],
+   "size": {
+    "width": 200,
+    "height": 135.6636942675159,
+    "thickness": 1.6
+   },
+   "stats": "50e0f6a31bacf2f55c6d77c3",
+   "pieces": "26d16c0ed6a32f8d63392c5f",
+   "warnings": [
+    "bridged"
+   ]
+  },
+  "\"ILO\" shards 2 halo seed 3": {
+   "starter": "d7578caa89d25df2657d40b6",
+   "svg": "4b4e011119aa0236570fc817",
+   "meshes": [
+    "b4a997426d796b87850ea6b3",
+    "8254b01ec6f26435b7f603ec",
+    "b91005de4d7c99e0132bd8d0",
+    "afd69020e2fe628732ba5f8b"
+   ],
+   "size": {
+    "width": 200,
+    "height": 135.6636942675159,
+    "thickness": 1.6
+   },
+   "stats": "50e0f6a31bacf2f55c6d77c3",
+   "pieces": "26d16c0ed6a32f8d63392c5f",
+   "warnings": [
+    "bridged"
+   ]
+  },
+  "\"ILO\" shards 6 border seed 1": {
+   "starter": "3c5c31f4c39b014ae6ceead4",
+   "svg": "eb373bb453eebc26e3771a90",
+   "meshes": [
+    "3a23deccc9547a3ef3a7305d",
+    "6916cce5faa9969e6454fe17",
+    "e1b99dee3c3a075fbf6107f3",
+    "b7d0215a505aee068ee2ff02"
+   ],
+   "size": {
+    "width": 200,
+    "height": 135.6636942675159,
+    "thickness": 1.6
+   },
+   "stats": "419dd3bebbf109dbb016de53",
+   "pieces": "c29ab9ff11206fd5b802376c",
+   "warnings": []
+  },
+  "\"ILO\" shards 6 border seed 2": {
+   "starter": "f6d0d284949249c3b86e9e41",
+   "svg": "bcbec73f1b42fd0b85b39d43",
+   "meshes": [
+    "801b69c2db49a05da6e94513",
+    "bea8dd2069aa65c7e8330d0b",
+    "bf9f2908bb9b13a25c7650b8",
+    "c4450eefa824901302aad472"
+   ],
+   "size": {
+    "width": 200,
+    "height": 135.6636942675159,
+    "thickness": 1.6
+   },
+   "stats": "44168667541045a5f4bcd5b9",
+   "pieces": "a5685edb95d782c86a1218f8",
+   "warnings": []
+  },
+  "\"ILO\" shards 6 border seed 3": {
+   "starter": "54bb719e731a326f36f675ce",
+   "svg": "28bc88d2a293871708a1dade",
+   "meshes": [
+    "32c2565d2982c1b6f188eba0",
+    "8b5084a9114883d5b45e04e4",
+    "0582e1e753dfb020a273650e",
+    "a362f0794af20ca931b47cb5"
+   ],
+   "size": {
+    "width": 200,
+    "height": 135.6636942675159,
+    "thickness": 1.6
+   },
+   "stats": "b9feff73cc2cd0ae9eddf2ac",
+   "pieces": "7cbe13c9cc3189a1dfb28b67",
+   "warnings": []
+  },
+  "\"ILO\" shards 6 shards seed 1": {
+   "starter": "592f8a98f1c9c750e669c942",
+   "svg": "9b35b01a267f8327fb3428cd",
+   "meshes": [
+    "9c17d56c4ac28a16eb23ef02",
+    "8e9763c7de615c2ca310c852",
+    "eb8f2ec8f16d57b385ff0f33",
+    "8bec7741c55348c8c42ecf7f"
+   ],
+   "size": {
+    "width": 200,
+    "height": 135.6636942675159,
+    "thickness": 1.6
+   },
+   "stats": "9a693cb03d98862b2f76bdcb",
+   "pieces": "7f7a28296358d7f576b73c31",
+   "warnings": []
+  },
+  "\"ILO\" shards 6 shards seed 2": {
+   "starter": "70690af500cf799a8334f6b6",
+   "svg": "eb85079b7a8437bf3f3427ca",
+   "meshes": [
+    "cea06f54bb283b7d13ef01eb",
+    "35ff4523c0ebce74f9417f22",
+    "9e6729ceef849de9c1a68f84",
+    "d7e09ac4883d0f15e5cc2508"
+   ],
+   "size": {
+    "width": 200,
+    "height": 135.6636942675159,
+    "thickness": 1.6
+   },
+   "stats": "519057c683c23d18593e5183",
+   "pieces": "df976150c2a0f674678be05e",
+   "warnings": []
+  },
+  "\"ILO\" shards 6 shards seed 3": {
+   "starter": "59dab3a91107b5e5894f467f",
+   "svg": "4982e38fc0c8e4ef869c2a7b",
+   "meshes": [
+    "5343eef22a288fe179c34f9a",
+    "95bdc922d3e7507540d6c0dc",
+    "cba750991e265615913f317c",
+    "408a55ac16bc2d68869379fc"
+   ],
+   "size": {
+    "width": 200,
+    "height": 135.6636942675159,
+    "thickness": 1.6
+   },
+   "stats": "3f13c8337ea8adf228e1b72d",
+   "pieces": "699657133d88cc9bcf115f09",
+   "warnings": []
+  },
+  "\"ILO\" shards 6 halo seed 1": {
+   "starter": "8e7fa5e14fa0805acffc34ea",
+   "svg": "bccabbfe8782c285fda73bf0",
+   "meshes": [
+    "7831461848fd481daa6be1d7",
+    "23a028c9ba40ed185e0c842c",
+    "53250939798a159711055a50",
+    "a8e7c31d8b6c2ee084ef6846"
+   ],
+   "size": {
+    "width": 200,
+    "height": 135.6636942675159,
+    "thickness": 1.6
+   },
+   "stats": "e429a3e4d00806ff6c6fcbfe",
+   "pieces": "98a2792c9385bc264d624c67",
+   "warnings": []
+  },
+  "\"ILO\" shards 6 halo seed 2": {
+   "starter": "8e7fa5e14fa0805acffc34ea",
+   "svg": "bccabbfe8782c285fda73bf0",
+   "meshes": [
+    "7831461848fd481daa6be1d7",
+    "23a028c9ba40ed185e0c842c",
+    "53250939798a159711055a50",
+    "a8e7c31d8b6c2ee084ef6846"
+   ],
+   "size": {
+    "width": 200,
+    "height": 135.6636942675159,
+    "thickness": 1.6
+   },
+   "stats": "e429a3e4d00806ff6c6fcbfe",
+   "pieces": "98a2792c9385bc264d624c67",
+   "warnings": []
+  },
+  "\"ILO\" shards 6 halo seed 3": {
+   "starter": "8e7fa5e14fa0805acffc34ea",
+   "svg": "bccabbfe8782c285fda73bf0",
+   "meshes": [
+    "7831461848fd481daa6be1d7",
+    "23a028c9ba40ed185e0c842c",
+    "53250939798a159711055a50",
+    "a8e7c31d8b6c2ee084ef6846"
+   ],
+   "size": {
+    "width": 200,
+    "height": 135.6636942675159,
+    "thickness": 1.6
+   },
+   "stats": "e429a3e4d00806ff6c6fcbfe",
+   "pieces": "98a2792c9385bc264d624c67",
+   "warnings": []
+  },
+  "\"ILO\" shards 10 border seed 1": {
+   "starter": "2e7e7c7138a8abfb4a1fa4d4",
+   "svg": "f2b005073d4293f00c5efcc6",
+   "meshes": [
+    "3b40640d53102b3c39222890",
+    "558f56dde28b9ff4232ff334",
+    "3c7f710f91e9e91c997f2ee7",
+    "2efa556ff14e064e0456946b"
+   ],
+   "size": {
+    "width": 200,
+    "height": 135.6636942675159,
+    "thickness": 1.6
+   },
+   "stats": "c03e5a0c58579693dbc6f8e3",
+   "pieces": "ee552bcffe835b1f7db8e4c6",
+   "warnings": []
+  },
+  "\"ILO\" shards 10 border seed 2": {
+   "starter": "5ce8668f7f6fe0813e2cea86",
+   "svg": "adce87540f80509b61145b54",
+   "meshes": [
+    "e69e3fee3e45c4b8c6315c71",
+    "9775964abe07f81bf1fd8728",
+    "bc8a6f649fb3ef7a5b472fb6",
+    "049caa4e4bb3344d5e3fe58c"
+   ],
+   "size": {
+    "width": 200,
+    "height": 135.6636942675159,
+    "thickness": 1.6
+   },
+   "stats": "d27b10a7d9a2f5d7f202c113",
+   "pieces": "7f4fea0677ce891bf7436b80",
+   "warnings": []
+  },
+  "\"ILO\" shards 10 border seed 3": {
+   "starter": "b8ff48c1de63f2229962145f",
+   "svg": "1ed892611d990c9fa7f0b469",
+   "meshes": [
+    "83ced06ec9056efd82fe097e",
+    "fb37a62723c5acb890bc5958",
+    "09bd3744babbf6df6666f4fa",
+    "16ac30573c44084c4249f11b"
+   ],
+   "size": {
+    "width": 200,
+    "height": 135.6636942675159,
+    "thickness": 1.6
+   },
+   "stats": "4ad8e9de8d14de4e1e9dba40",
+   "pieces": "4c0940384fa77ff7d043ccee",
+   "warnings": []
+  },
+  "\"ILO\" shards 10 shards seed 1": {
+   "starter": "69fb31d3783c24114b78f243",
+   "svg": "ff868a6274bb7d9cabae5507",
+   "meshes": [
+    "d37506c7d71a4fbb1091779a",
+    "d700184208fa74bf0f881ad6",
+    "2c8a80de628020a3eec467b4",
+    "984cf8c43ecbe15996cb7ec3"
+   ],
+   "size": {
+    "width": 200,
+    "height": 135.6636942675159,
+    "thickness": 1.6
+   },
+   "stats": "492ce16a641b72440c02b22f",
+   "pieces": "3905e6f00eb47098f4a82b85",
+   "warnings": []
+  },
+  "\"ILO\" shards 10 shards seed 2": {
+   "starter": "9101161e167e979e3000d439",
+   "svg": "f5e09dd1d537a04a56e32ca4",
+   "meshes": [
+    "4cbc6184df35e6462362aa83",
+    "164291ae86e0732b42924c9c",
+    "ba265f46516e818a15f4186a",
+    "ac4415282c1e8572159a0e89"
+   ],
+   "size": {
+    "width": 200,
+    "height": 135.6636942675159,
+    "thickness": 1.6
+   },
+   "stats": "52a2bf4bcb9354a4394b837e",
+   "pieces": "005ccf3bf503c7295a7d9fc3",
+   "warnings": []
+  },
+  "\"ILO\" shards 10 shards seed 3": {
+   "starter": "0d4b3b5cc6fe61ee4950c4c9",
+   "svg": "b694a3523c1fadfb1bb015fc",
+   "meshes": [
+    "2f85cbe968404ea992973fb1",
+    "5412e351460c11d95fd00358",
+    "1809ed71da8f1203f051c628",
+    "90909901862e3c283841097c"
+   ],
+   "size": {
+    "width": 200,
+    "height": 135.6636942675159,
+    "thickness": 1.6
+   },
+   "stats": "fbfe410dcd29ab9bd03f0e65",
+   "pieces": "7960d333acb4106c533da193",
+   "warnings": []
+  },
+  "\"ILO\" shards 10 halo seed 1": {
+   "starter": "db877b7be933f2a9ee617688",
+   "svg": "4080ef72a1529697400bde5a",
+   "meshes": [
+    "bad4fa2375e1b7a2efbc82b6",
+    "23a028c9ba40ed185e0c842c",
+    "fc113f8b73d42eebaab4c804",
+    "223aae9f03bfdbe38d049bfc"
+   ],
+   "size": {
+    "width": 200,
+    "height": 135.6636942675159,
+    "thickness": 1.6
+   },
+   "stats": "3e55f802163ca1c06a34b914",
+   "pieces": "d73a5863f30a9bc8a97bf3e4",
+   "warnings": [
+    "dropped-pieces"
+   ]
+  },
+  "\"ILO\" shards 10 halo seed 2": {
+   "starter": "db877b7be933f2a9ee617688",
+   "svg": "4080ef72a1529697400bde5a",
+   "meshes": [
+    "bad4fa2375e1b7a2efbc82b6",
+    "23a028c9ba40ed185e0c842c",
+    "fc113f8b73d42eebaab4c804",
+    "223aae9f03bfdbe38d049bfc"
+   ],
+   "size": {
+    "width": 200,
+    "height": 135.6636942675159,
+    "thickness": 1.6
+   },
+   "stats": "3e55f802163ca1c06a34b914",
+   "pieces": "d73a5863f30a9bc8a97bf3e4",
+   "warnings": [
+    "dropped-pieces"
+   ]
+  },
+  "\"ILO\" shards 10 halo seed 3": {
+   "starter": "db877b7be933f2a9ee617688",
+   "svg": "4080ef72a1529697400bde5a",
+   "meshes": [
+    "bad4fa2375e1b7a2efbc82b6",
+    "23a028c9ba40ed185e0c842c",
+    "fc113f8b73d42eebaab4c804",
+    "223aae9f03bfdbe38d049bfc"
+   ],
+   "size": {
+    "width": 200,
+    "height": 135.6636942675159,
+    "thickness": 1.6
+   },
+   "stats": "3e55f802163ca1c06a34b914",
+   "pieces": "d73a5863f30a9bc8a97bf3e4",
+   "warnings": [
+    "dropped-pieces"
+   ]
+  },
+  "\"LEO\" shards 2 border seed 1": {
+   "starter": "87fdef98ae71f4582e36e76d",
+   "svg": "944c6be7ed081c60930b65b4",
+   "meshes": [
+    "3057a5c770c0974217bd3103",
+    "2c4422d6d239adbb955a7df7",
+    "4136656854625bd2ccb318f3",
+    "59e69c8a5c23fc0e93b5a507"
+   ],
+   "size": {
+    "width": 200,
+    "height": 120.25972778222577,
+    "thickness": 1.6
+   },
+   "stats": "ab6ed0cdccfd9b9147f29124",
+   "pieces": "3e71e1fd65f6c12eeef4cc5f",
+   "warnings": [
+    "bridged"
+   ]
+  },
+  "\"LEO\" shards 2 border seed 2": {
+   "starter": "2c36ccf67dac1b35dc61eee1",
+   "svg": "b99598e364103e87080731e0",
+   "meshes": [
+    "10b7965e0c32f6e9a77a321d",
+    "4ef6802461912b7dac38c489",
+    "5d85e41cbdc12626f4ff85eb",
+    "4c76e2c4491ccb80e7138bb7"
+   ],
+   "size": {
+    "width": 200,
+    "height": 120.25972778222577,
+    "thickness": 1.6
+   },
+   "stats": "944032e51a4c5f3609a09ee9",
+   "pieces": "943f4014a50b4ac482655e9a",
+   "warnings": [
+    "bridged"
+   ]
+  },
+  "\"LEO\" shards 2 border seed 3": {
+   "starter": "bd242dfa2c9363df639408e4",
+   "svg": "6dab62a4f465138779d55289",
+   "meshes": [
+    "a6bdd30f094214bc783ec120",
+    "934cae9e4fb09a66f9e3b3d7",
+    "ba909d00933a946b5c545acc",
+    "ecc89544f5891e9f7a323aca"
+   ],
+   "size": {
+    "width": 200,
+    "height": 120.25972778222577,
+    "thickness": 1.6
+   },
+   "stats": "285ba48ede74f4e70aa86d48",
+   "pieces": "920b350965d00b6b80b216e3",
+   "warnings": [
+    "bridged"
+   ]
+  },
+  "\"LEO\" shards 2 shards seed 1": {
+   "starter": "1d65bbbe06fed6975daf0fc5",
+   "svg": "0c23b64a1aea5fb834c7b65d",
+   "meshes": [
+    "18bad5f284caf42629c7d7d1",
+    "ba0169e9d0e211f43b6e536a",
+    "5b081bd8684ab13eb08173b0",
+    "234f036182b2de3a495e8ed5"
+   ],
+   "size": {
+    "width": 200,
+    "height": 120.25972778222577,
+    "thickness": 1.6
+   },
+   "stats": "d27a7ac1ae75d45914b06b56",
+   "pieces": "676282a8be97809aee0fac5b",
+   "warnings": [
+    "bridged"
+   ]
+  },
+  "\"LEO\" shards 2 shards seed 2": {
+   "starter": "dc6b3d6fae6698f5e68e7b90",
+   "svg": "18388ba64a4b9e74ba32569d",
+   "meshes": [
+    "bb30d1188b88d4b94f254c59",
+    "ecc29112dbc38c464303456a",
+    "56dfe8ab10d0573d356b3c9e",
+    "c18176a72df0096535e1117e"
+   ],
+   "size": {
+    "width": 200,
+    "height": 120.25972778222577,
+    "thickness": 1.6
+   },
+   "stats": "e1cccf02553910d8a54e4f57",
+   "pieces": "2ed6689adc9f12b3c3df3ca4",
+   "warnings": [
+    "bridged"
+   ]
+  },
+  "\"LEO\" shards 2 shards seed 3": {
+   "starter": "7a7e14b22776a52745af8d9a",
+   "svg": "ecabc21def1a1aec6cf5aa6f",
+   "meshes": [
+    "1dda6a97bf6ec6172ee11ade",
+    "7c38ccb8802f05c34736e720",
+    "ea668ccd40e62afde15489df",
+    "fc5f64150cc0f4776c5897c1"
+   ],
+   "size": {
+    "width": 200,
+    "height": 120.25972778222577,
+    "thickness": 1.6
+   },
+   "stats": "761f8aceaa197ad5e6eab683",
+   "pieces": "b0adcab274787217b943aaba",
+   "warnings": [
+    "bridged"
+   ]
+  },
+  "\"LEO\" shards 2 halo seed 1": {
+   "starter": "c70b62ebfdef4f403f978a28",
+   "svg": "80ccb3f670a9e5bd1bba3339",
+   "meshes": [
+    "e02ca28e4161ac2c2184e610",
+    "71e52f32c15fd83832633125",
+    "f43f0fce380497e24e313f81",
+    "aee527075c57870767bc97f2"
+   ],
+   "size": {
+    "width": 200,
+    "height": 120.25972778222577,
+    "thickness": 1.6
+   },
+   "stats": "a7610de269ca6d5bae4b7446",
+   "pieces": "e6c24088f8e080343f8a428e",
+   "warnings": [
+    "bridged"
+   ]
+  },
+  "\"LEO\" shards 2 halo seed 2": {
+   "starter": "c70b62ebfdef4f403f978a28",
+   "svg": "80ccb3f670a9e5bd1bba3339",
+   "meshes": [
+    "e02ca28e4161ac2c2184e610",
+    "71e52f32c15fd83832633125",
+    "f43f0fce380497e24e313f81",
+    "aee527075c57870767bc97f2"
+   ],
+   "size": {
+    "width": 200,
+    "height": 120.25972778222577,
+    "thickness": 1.6
+   },
+   "stats": "a7610de269ca6d5bae4b7446",
+   "pieces": "e6c24088f8e080343f8a428e",
+   "warnings": [
+    "bridged"
+   ]
+  },
+  "\"LEO\" shards 2 halo seed 3": {
+   "starter": "c70b62ebfdef4f403f978a28",
+   "svg": "80ccb3f670a9e5bd1bba3339",
+   "meshes": [
+    "e02ca28e4161ac2c2184e610",
+    "71e52f32c15fd83832633125",
+    "f43f0fce380497e24e313f81",
+    "aee527075c57870767bc97f2"
+   ],
+   "size": {
+    "width": 200,
+    "height": 120.25972778222577,
+    "thickness": 1.6
+   },
+   "stats": "a7610de269ca6d5bae4b7446",
+   "pieces": "e6c24088f8e080343f8a428e",
+   "warnings": [
+    "bridged"
+   ]
+  },
+  "\"LEO\" shards 6 border seed 1": {
+   "starter": "4f90a9af63122cd77c4c16a7",
+   "svg": "42a444d5faefaedb151fce2b",
+   "meshes": [
+    "2a18904b7b420db36ee2e920",
+    "d54cd2bad7217749678858ae",
+    "54144d9623dc70b7da9d6e2a",
+    "7d570bf98ed92a7e3b605a00"
+   ],
+   "size": {
+    "width": 200,
+    "height": 120.25972778222577,
+    "thickness": 1.6
+   },
+   "stats": "7bdb93163ddeb0662615025e",
+   "pieces": "dc672300894dabeeab333477",
+   "warnings": []
+  },
+  "\"LEO\" shards 6 border seed 2": {
+   "starter": "3e786e3f1fe4f2e752c618b9",
+   "svg": "13a5722053469a9bb159f4ac",
+   "meshes": [
+    "e90217379a8fcb2d6405c8c7",
+    "20bdca67612ed5387a9ab9a0",
+    "3163875389931161206c580b",
+    "810588f92579885c6c61468a"
+   ],
+   "size": {
+    "width": 200,
+    "height": 120.25972778222577,
+    "thickness": 1.6
+   },
+   "stats": "a9a9d4062678341550436b92",
+   "pieces": "68183c5d1ed87e151bd780c2",
+   "warnings": []
+  },
+  "\"LEO\" shards 6 border seed 3": {
+   "starter": "26276c3a143b85b9dde871b8",
+   "svg": "33b3ed3a348801e0061b13ba",
+   "meshes": [
+    "b2ba91861acbc4c3a7cecaeb",
+    "0aff970a2a67dd55aeb260bc",
+    "e0cabc1a66333e5703e4fe73",
+    "8a08481529952264d74320cf"
+   ],
+   "size": {
+    "width": 200,
+    "height": 120.25972778222577,
+    "thickness": 1.6
+   },
+   "stats": "7078de1c732a3247362e05a3",
+   "pieces": "f6eb1b183c77f220fc04dcf3",
+   "warnings": []
+  },
+  "\"LEO\" shards 6 shards seed 1": {
+   "starter": "edc6907fab20639798937c91",
+   "svg": "164c5abc7e092021a75ef18d",
+   "meshes": [
+    "dbf11ad55c0d32c8bd15a08d",
+    "9a3dcb56b1b5dd66922efbf9",
+    "5f6f0a5287a62f4bfabdee36",
+    "b0bc987940f26fda240cbe83"
+   ],
+   "size": {
+    "width": 200,
+    "height": 120.25972778222577,
+    "thickness": 1.6
+   },
+   "stats": "97f1f0b47ca103b4957727ef",
+   "pieces": "d5bede8c624e23eb221da425",
+   "warnings": []
+  },
+  "\"LEO\" shards 6 shards seed 2": {
+   "starter": "f9d4d327a0d7ed5a4ee6fecb",
+   "svg": "a5074b2080fcfbe7cb74c41e",
+   "meshes": [
+    "627420fc4c5b281454e53e81",
+    "42d4a9d4920ee91a8f41b215",
+    "62f232d99fa2134e8aa5e4c9",
+    "67b65e57d55c6dbddfd509b4"
+   ],
+   "size": {
+    "width": 200,
+    "height": 120.25972778222577,
+    "thickness": 1.6
+   },
+   "stats": "478b56e4de783b571be23326",
+   "pieces": "9f5cac8f4697036a26c28518",
+   "warnings": []
+  },
+  "\"LEO\" shards 6 shards seed 3": {
+   "starter": "ba290cb856e8567eb7afe855",
+   "svg": "68d16fbfb67caa4364ebfe35",
+   "meshes": [
+    "10effc0f444d9fe4f1aa0c1e",
+    "f82f0681d751db445b9ed497",
+    "c3a2988dbcb98dc9ed239969",
+    "efbe33e11bcd4e6a847a35f1"
+   ],
+   "size": {
+    "width": 200,
+    "height": 120.25972778222577,
+    "thickness": 1.6
+   },
+   "stats": "07684a9215eb40a52469c9ce",
+   "pieces": "2717e6e015f2c9214c96acc5",
+   "warnings": []
+  },
+  "\"LEO\" shards 6 halo seed 1": {
+   "starter": "3cb0c6acd148969e26d710fb",
+   "svg": "ec2dcc1871cf8ba3a609a780",
+   "meshes": [
+    "9cd5748b54e2860e5406ad16",
+    "9d7c4dae86cc6352f78f640c",
+    "84a90d8dfdb633413e2f939e",
+    "39bd809cf5853dc9b570b596"
+   ],
+   "size": {
+    "width": 200,
+    "height": 120.25972778222577,
+    "thickness": 1.6
+   },
+   "stats": "6aff28b76cb6d919cc686c03",
+   "pieces": "44541284417749c68e6fa90c",
+   "warnings": []
+  },
+  "\"LEO\" shards 6 halo seed 2": {
+   "starter": "3cb0c6acd148969e26d710fb",
+   "svg": "ec2dcc1871cf8ba3a609a780",
+   "meshes": [
+    "9cd5748b54e2860e5406ad16",
+    "9d7c4dae86cc6352f78f640c",
+    "84a90d8dfdb633413e2f939e",
+    "39bd809cf5853dc9b570b596"
+   ],
+   "size": {
+    "width": 200,
+    "height": 120.25972778222577,
+    "thickness": 1.6
+   },
+   "stats": "6aff28b76cb6d919cc686c03",
+   "pieces": "44541284417749c68e6fa90c",
+   "warnings": []
+  },
+  "\"LEO\" shards 6 halo seed 3": {
+   "starter": "3cb0c6acd148969e26d710fb",
+   "svg": "ec2dcc1871cf8ba3a609a780",
+   "meshes": [
+    "9cd5748b54e2860e5406ad16",
+    "9d7c4dae86cc6352f78f640c",
+    "84a90d8dfdb633413e2f939e",
+    "39bd809cf5853dc9b570b596"
+   ],
+   "size": {
+    "width": 200,
+    "height": 120.25972778222577,
+    "thickness": 1.6
+   },
+   "stats": "6aff28b76cb6d919cc686c03",
+   "pieces": "44541284417749c68e6fa90c",
+   "warnings": []
+  },
+  "\"LEO\" shards 10 border seed 1": {
+   "starter": "7664058b484759225151cd5d",
+   "svg": "66f552ff117e3b3cf2fa5b5b",
+   "meshes": [
+    "8dafaf2375e8968dfbc2da96",
+    "0c48978412627843ffc1e0cf",
+    "53b52f9028d9f502dd4ddd18",
+    "572e140342033e6ce19f5ec2"
+   ],
+   "size": {
+    "width": 200,
+    "height": 120.25972778222577,
+    "thickness": 1.6
+   },
+   "stats": "a700d414812622371ca1ee4f",
+   "pieces": "23ffe1af9b89e40ee776f2ad",
+   "warnings": []
+  },
+  "\"LEO\" shards 10 border seed 2": {
+   "starter": "df66518773f85d47e988b303",
+   "svg": "0b50d8a8a7b3019e234bf819",
+   "meshes": [
+    "575adb428fc595228c094770",
+    "f51801ae6f5906b4d7ed657e",
+    "8f4b4daea5a3abb629f41312",
+    "b877cd963784e6b797f7f5d4"
+   ],
+   "size": {
+    "width": 200,
+    "height": 120.25972778222577,
+    "thickness": 1.6
+   },
+   "stats": "a8f552512e71908809b5ccd4",
+   "pieces": "5bf845f7273bd185733dff29",
+   "warnings": []
+  },
+  "\"LEO\" shards 10 border seed 3": {
+   "starter": "d85435838233dea119237954",
+   "svg": "88412e83f4e3d2c8d44f661c",
+   "meshes": [
+    "da5ff9f3ef6c0055d13a11d1",
+    "726a8c95e772514bc7954776",
+    "b9e93ad580b1832426df9e59",
+    "885fc048ad1ceacf2edbad63"
+   ],
+   "size": {
+    "width": 200,
+    "height": 120.25972778222577,
+    "thickness": 1.6
+   },
+   "stats": "6f9a26ee5a67d82b06f14e6b",
+   "pieces": "3b0734e3c4c72d155f14570d",
+   "warnings": []
+  },
+  "\"LEO\" shards 10 shards seed 1": {
+   "starter": "1aa56dcb4e9ace7081892382",
+   "svg": "0c1dc1858ca9e4abf43598c9",
+   "meshes": [
+    "2284176efe8e8b2b16519d34",
+    "b55293826f08e429b6cafdb6",
+    "cb0dc77d3ddd87a12b7c1adb",
+    "f4aaa67e9eeb7b0e4815d240"
+   ],
+   "size": {
+    "width": 200,
+    "height": 120.25972778222577,
+    "thickness": 1.6
+   },
+   "stats": "553914dc0914ef22656cfe74",
+   "pieces": "97293ae1974b1719799c78d0",
+   "warnings": [
+    "dropped-pieces"
+   ]
+  },
+  "\"LEO\" shards 10 shards seed 2": {
+   "starter": "0b4bc6e9624106414c0be85c",
+   "svg": "c77459af7fba50708bed9f7c",
+   "meshes": [
+    "2233d97064f52178fc126db4",
+    "03acc67589f6e324393ef42d",
+    "6ce86efbcb3694dc92f6c3d6",
+    "f30714afb7ac71b92307596b"
+   ],
+   "size": {
+    "width": 200,
+    "height": 120.25972778222577,
+    "thickness": 1.6
+   },
+   "stats": "c97148cf4f4a5272b3e64c52",
+   "pieces": "a67171cded2189a905e5a725",
+   "warnings": []
+  },
+  "\"LEO\" shards 10 shards seed 3": {
+   "starter": "406543992183fd2bbc8c9ba2",
+   "svg": "87d4130a4a8adbf676cb23f7",
+   "meshes": [
+    "3b6398994b2de7307548cc76",
+    "26124f57d20edcafc9f20dae",
+    "26fe4412947cacc489148c4e",
+    "e24da4f0c6c16db0855c342d"
+   ],
+   "size": {
+    "width": 200,
+    "height": 120.25972778222577,
+    "thickness": 1.6
+   },
+   "stats": "cd7ebe5333ad3663b24b21db",
+   "pieces": "f59f525e8e3ff6dd30bf3cee",
+   "warnings": []
+  },
+  "\"LEO\" shards 10 halo seed 1": {
+   "starter": "f05b567c0cde4ff551ba5357",
+   "svg": "149a82526c46b5c62d1229e2",
+   "meshes": [
+    "4532f691f176569a49bb9e1a",
+    "9d7c4dae86cc6352f78f640c",
+    "f0eeb158ed9f8d6ba0ece117",
+    "d99634838847f9f7d0721d21"
+   ],
+   "size": {
+    "width": 200,
+    "height": 120.25972778222577,
+    "thickness": 1.6
+   },
+   "stats": "2cf47f7c32c2f200f7e2507e",
+   "pieces": "0c5e54d545b8befa2db732a9",
+   "warnings": []
+  },
+  "\"LEO\" shards 10 halo seed 2": {
+   "starter": "f05b567c0cde4ff551ba5357",
+   "svg": "149a82526c46b5c62d1229e2",
+   "meshes": [
+    "4532f691f176569a49bb9e1a",
+    "9d7c4dae86cc6352f78f640c",
+    "f0eeb158ed9f8d6ba0ece117",
+    "d99634838847f9f7d0721d21"
+   ],
+   "size": {
+    "width": 200,
+    "height": 120.25972778222577,
+    "thickness": 1.6
+   },
+   "stats": "2cf47f7c32c2f200f7e2507e",
+   "pieces": "0c5e54d545b8befa2db732a9",
+   "warnings": []
+  },
+  "\"LEO\" shards 10 halo seed 3": {
+   "starter": "f05b567c0cde4ff551ba5357",
+   "svg": "149a82526c46b5c62d1229e2",
+   "meshes": [
+    "4532f691f176569a49bb9e1a",
+    "9d7c4dae86cc6352f78f640c",
+    "f0eeb158ed9f8d6ba0ece117",
+    "d99634838847f9f7d0721d21"
+   ],
+   "size": {
+    "width": 200,
+    "height": 120.25972778222577,
+    "thickness": 1.6
+   },
+   "stats": "2cf47f7c32c2f200f7e2507e",
+   "pieces": "0c5e54d545b8befa2db732a9",
+   "warnings": []
+  },
+  "\"OIL EL\" shards 2 border seed 1": {
+   "starter": "510eee07143e37ef6ed10be1",
+   "svg": "a8962852365c82279fbb9436",
+   "meshes": [
+    "c3802bab8fea74217016b710",
+    "c70f17dbd6f37d1c17731a71",
+    "bb4333e2f72813fa957843ba",
+    "b64a892306ba76aec79e5648"
+   ],
+   "size": {
+    "width": 200,
+    "height": 84.18148461755574,
+    "thickness": 1.6
+   },
+   "stats": "f39186e644ee7e8111706df3",
+   "pieces": "80b0b12715c32486dfe3f2d3",
+   "warnings": [
+    "bridged"
+   ]
+  },
+  "\"OIL EL\" shards 2 border seed 2": {
+   "starter": "0db6f5f38345d2d1752537d9",
+   "svg": "5b9c98cac0f51d83db10e681",
+   "meshes": [
+    "09a0cd92d6f6dc4b42d1ccaa",
+    "38575874ca91ca39e86dc1fc",
+    "9b8f0ecaaabfa72112072398",
+    "3672e53cb5fb457d96618351"
+   ],
+   "size": {
+    "width": 200,
+    "height": 84.18148461755574,
+    "thickness": 1.6
+   },
+   "stats": "3b9cf25313a8a461d583b12b",
+   "pieces": "2e283a007e5f8a1174db43e9",
+   "warnings": [
+    "bridged"
+   ]
+  },
+  "\"OIL EL\" shards 2 border seed 3": {
+   "starter": "831373b21667648b1a9df323",
+   "svg": "ca129997c17d5b661ee9cf9b",
+   "meshes": [
+    "e73f55bd627acf83ba6bbee5",
+    "edbaf3e453f70f5954915373",
+    "dc01f44217216f183dd5c56b",
+    "1f0434d868d9bb8b100e23bb"
+   ],
+   "size": {
+    "width": 200,
+    "height": 84.18148461755574,
+    "thickness": 1.6
+   },
+   "stats": "1790fd8cb6ab301eb44a2822",
+   "pieces": "97769697c2ef8d9796704e72",
+   "warnings": [
+    "bridged"
+   ]
+  },
+  "\"OIL EL\" shards 2 shards seed 1": {
+   "starter": "c5b730468c854ff2cc5ccd28",
+   "svg": "ea6e2d3b12d6dae29b795617",
+   "meshes": [
+    "f9b3364f0b4fc0adc62d6dcf",
+    "9e6e0391f1729a48ae50cd1e",
+    "be69b9999b96db24d70153a3",
+    "605fc2783bb8e4da78e3cc41"
+   ],
+   "size": {
+    "width": 200,
+    "height": 84.18148461755574,
+    "thickness": 1.6
+   },
+   "stats": "b3f96083711fec8d72a1b890",
+   "pieces": "1488955174059266448879e6",
+   "warnings": [
+    "bridged"
+   ]
+  },
+  "\"OIL EL\" shards 2 shards seed 2": {
+   "starter": "3d1695b4a75372616b484e34",
+   "svg": "42081e3764f25d06033dc9d4",
+   "meshes": [
+    "775bcaef670f564ca4787bed",
+    "3a1fd7fff860ca5ab9090399",
+    "dd0b1d00d3fe8deafcd29fad",
+    "4dad7e482120a5316e79b14c"
+   ],
+   "size": {
+    "width": 200,
+    "height": 84.18148461755574,
+    "thickness": 1.6
+   },
+   "stats": "afe9baa4ca11354ff25ddebd",
+   "pieces": "003fa194d7c0d613b8eb2b4c",
+   "warnings": [
+    "bridged"
+   ]
+  },
+  "\"OIL EL\" shards 2 shards seed 3": {
+   "starter": "298f69f54a034ede10d6420a",
+   "svg": "374a2021c25b66225855520d",
+   "meshes": [
+    "9523de0ed4016d559e165d89",
+    "cc2340e650960246d1179234",
+    "e3672244e30c463f53935e77",
+    "8df4c2d14f3c73964c99a798"
+   ],
+   "size": {
+    "width": 200,
+    "height": 84.18148461755574,
+    "thickness": 1.6
+   },
+   "stats": "b469e398370cea1adca4e44d",
+   "pieces": "eba3cb57f6e1fac24ffd2328",
+   "warnings": [
+    "bridged"
+   ]
+  },
+  "\"OIL EL\" shards 2 halo seed 1": {
+   "starter": "4afb7ad029ac90f0da7332d3",
+   "svg": "469e58ec480f33ae1b21e210",
+   "meshes": [
+    "87e2402f92de41e906b6ce72",
+    "6e53e200e665632d007b673e",
+    "a854f36aecc5d494c5f4ef9b",
+    "71b2d973354e265b41ba52f7"
+   ],
+   "size": {
+    "width": 200,
+    "height": 84.18148461755574,
+    "thickness": 1.6
+   },
+   "stats": "b1308fd608ba9b30c3baa198",
+   "pieces": "c55e0eb73319ff24ebce43cf",
+   "warnings": [
+    "bridged"
+   ]
+  },
+  "\"OIL EL\" shards 2 halo seed 2": {
+   "starter": "4afb7ad029ac90f0da7332d3",
+   "svg": "469e58ec480f33ae1b21e210",
+   "meshes": [
+    "87e2402f92de41e906b6ce72",
+    "6e53e200e665632d007b673e",
+    "a854f36aecc5d494c5f4ef9b",
+    "71b2d973354e265b41ba52f7"
+   ],
+   "size": {
+    "width": 200,
+    "height": 84.18148461755574,
+    "thickness": 1.6
+   },
+   "stats": "b1308fd608ba9b30c3baa198",
+   "pieces": "c55e0eb73319ff24ebce43cf",
+   "warnings": [
+    "bridged"
+   ]
+  },
+  "\"OIL EL\" shards 2 halo seed 3": {
+   "starter": "4afb7ad029ac90f0da7332d3",
+   "svg": "469e58ec480f33ae1b21e210",
+   "meshes": [
+    "87e2402f92de41e906b6ce72",
+    "6e53e200e665632d007b673e",
+    "a854f36aecc5d494c5f4ef9b",
+    "71b2d973354e265b41ba52f7"
+   ],
+   "size": {
+    "width": 200,
+    "height": 84.18148461755574,
+    "thickness": 1.6
+   },
+   "stats": "b1308fd608ba9b30c3baa198",
+   "pieces": "c55e0eb73319ff24ebce43cf",
+   "warnings": [
+    "bridged"
+   ]
+  },
+  "\"OIL EL\" shards 6 border seed 1": {
+   "starter": "61c60186d90daec2150373c7",
+   "svg": "338e8b41287c083e0369a6d9",
+   "meshes": [
+    "b9f5980930988d98114cd93e",
+    "b040076116e439ad614e5a07",
+    "b43a824a7660de43da731619",
+    "dd7b355330aa972ecbd4d758"
+   ],
+   "size": {
+    "width": 200,
+    "height": 84.18148461755574,
+    "thickness": 1.6
+   },
+   "stats": "b71fec4e8e1fe36566b9ca68",
+   "pieces": "e4f13954c25aef7de29f343c",
+   "warnings": []
+  },
+  "\"OIL EL\" shards 6 border seed 2": {
+   "starter": "5a71525d5fefc2b621802915",
+   "svg": "6a060e76e85a9f8db988ffa3",
+   "meshes": [
+    "e87101d54051755b13bcc3d8",
+    "ddf7e16991577db6e4889670",
+    "4de621679981927ee39d3741",
+    "24e42bed3207eefc85988c68"
+   ],
+   "size": {
+    "width": 200,
+    "height": 84.18148461755574,
+    "thickness": 1.6
+   },
+   "stats": "4d3cf2831c6f8b73544110c3",
+   "pieces": "b3cb71b876d06f0d1f37201e",
+   "warnings": []
+  },
+  "\"OIL EL\" shards 6 border seed 3": {
+   "starter": "173b33f31565c49f17a9d88a",
+   "svg": "df62dc2e9926d8344df3e0d7",
+   "meshes": [
+    "ee60e279c25690911c2d4394",
+    "561633d95891b4b3b14b6089",
+    "24e3c28ea6ea263339c261df",
+    "5af40ffb83eeec3449ecc0dd"
+   ],
+   "size": {
+    "width": 200,
+    "height": 84.18148461755574,
+    "thickness": 1.6
+   },
+   "stats": "df6c9ccbb24e4d35d7cbeac4",
+   "pieces": "59ddefc5f434c73245708ec7",
+   "warnings": []
+  },
+  "\"OIL EL\" shards 6 shards seed 1": {
+   "starter": "78c36a75f6764573ffc6372a",
+   "svg": "27c7eace01e6ff9bfe144fb3",
+   "meshes": [
+    "5593d5a91a671a3c1b14e539",
+    "b7fdf1c0c85f8ecdc85f3390",
+    "07af3956a8dfaa783ab210a1",
+    "7e1588b37b8cb6c114f12940"
+   ],
+   "size": {
+    "width": 200,
+    "height": 84.18148461755574,
+    "thickness": 1.6
+   },
+   "stats": "d7e91959cdab9b6dc5d20dd9",
+   "pieces": "c6ebe274b9b18fdb609a1bec",
+   "warnings": []
+  },
+  "\"OIL EL\" shards 6 shards seed 2": {
+   "starter": "2de54776b501fa8102c58d13",
+   "svg": "55271903051675b675e48f22",
+   "meshes": [
+    "35b2df72ba03cfa7b9645424",
+    "c8e53ad3ee1d5f7bfc511f8c",
+    "d05684c305323054d0058cd6",
+    "7f48c6f8a9f7b4a4894dbd70"
+   ],
+   "size": {
+    "width": 200,
+    "height": 84.18148461755574,
+    "thickness": 1.6
+   },
+   "stats": "4c158b3f091a839c9980ee1f",
+   "pieces": "3f26b55a7138eb032acb6ebe",
+   "warnings": []
+  },
+  "\"OIL EL\" shards 6 shards seed 3": {
+   "starter": "faf8463df480511aacdc8392",
+   "svg": "e0ce49b902c29e443eb945b7",
+   "meshes": [
+    "def87d05628c3f0f1b8db4fb",
+    "3ebfa5c66822ea348ff4ebfc",
+    "4b583428a45f1b76002069b1",
+    "a03cf02176e4cddbabeb1aa6"
+   ],
+   "size": {
+    "width": 200,
+    "height": 84.18148461755574,
+    "thickness": 1.6
+   },
+   "stats": "7a626dffb74d814ce530df33",
+   "pieces": "32884a4be16445e0ffd5d98b",
+   "warnings": []
+  },
+  "\"OIL EL\" shards 6 halo seed 1": {
+   "starter": "7c946fe4ba4c300675c6b74f",
+   "svg": "5aae05a5dd8a56600ac2849a",
+   "meshes": [
+    "2d5807098c9c2b4de771d515",
+    "fe041caee44cbb9e97e394a9",
+    "2b7f6bdbf98868eb7aaaa483",
+    "231add615a3fbb4dcb1a1cb9"
+   ],
+   "size": {
+    "width": 200,
+    "height": 84.18148461755574,
+    "thickness": 1.6
+   },
+   "stats": "89fbb9deff8638b8a11b44a8",
+   "pieces": "30e5758e8b1683410ac40f96",
+   "warnings": []
+  },
+  "\"OIL EL\" shards 6 halo seed 2": {
+   "starter": "7c946fe4ba4c300675c6b74f",
+   "svg": "5aae05a5dd8a56600ac2849a",
+   "meshes": [
+    "2d5807098c9c2b4de771d515",
+    "fe041caee44cbb9e97e394a9",
+    "2b7f6bdbf98868eb7aaaa483",
+    "231add615a3fbb4dcb1a1cb9"
+   ],
+   "size": {
+    "width": 200,
+    "height": 84.18148461755574,
+    "thickness": 1.6
+   },
+   "stats": "89fbb9deff8638b8a11b44a8",
+   "pieces": "30e5758e8b1683410ac40f96",
+   "warnings": []
+  },
+  "\"OIL EL\" shards 6 halo seed 3": {
+   "starter": "7c946fe4ba4c300675c6b74f",
+   "svg": "5aae05a5dd8a56600ac2849a",
+   "meshes": [
+    "2d5807098c9c2b4de771d515",
+    "fe041caee44cbb9e97e394a9",
+    "2b7f6bdbf98868eb7aaaa483",
+    "231add615a3fbb4dcb1a1cb9"
+   ],
+   "size": {
+    "width": 200,
+    "height": 84.18148461755574,
+    "thickness": 1.6
+   },
+   "stats": "89fbb9deff8638b8a11b44a8",
+   "pieces": "30e5758e8b1683410ac40f96",
+   "warnings": []
+  },
+  "\"OIL EL\" shards 10 border seed 1": {
+   "starter": "bd6edc87b781af9e48bf8ddf",
+   "svg": "90c2bb79e34983790c915e19",
+   "meshes": [
+    "f83abf2b9ab1ae15ca78aa3d",
+    "beebd8b80e68e37bf4549608",
+    "1fc5271498ac58db5f7a3180",
+    "d887544518797f8900fb67c2"
+   ],
+   "size": {
+    "width": 200,
+    "height": 84.18148461755574,
+    "thickness": 1.6
+   },
+   "stats": "74847840cf9fa5e6c82eec81",
+   "pieces": "f3573b628a2c94084ef7ac9b",
+   "warnings": []
+  },
+  "\"OIL EL\" shards 10 border seed 2": {
+   "starter": "247670b914dc62770ec04e59",
+   "svg": "7ac4f1d47bf41b959d61a7a2",
+   "meshes": [
+    "136d7a7557b937ad8bac93a0",
+    "f8626771f271c1679dbeef67",
+    "a80bc0bc064095621852a5fc",
+    "f4c813add900bb8f7b6321d9"
+   ],
+   "size": {
+    "width": 200,
+    "height": 84.18148461755574,
+    "thickness": 1.6
+   },
+   "stats": "a1435a78ce6a66d842989552",
+   "pieces": "6b380dd5705084360c0697fa",
+   "warnings": []
+  },
+  "\"OIL EL\" shards 10 border seed 3": {
+   "starter": "cad74af8d7836e58a6737533",
+   "svg": "0b27801ac81b93c76d20a692",
+   "meshes": [
+    "a71e3ca5d81dd7d007a565e0",
+    "537dad5ec80d87bb50cd0bda",
+    "69a91a6e01be761169b1561b",
+    "2b66d5ba0ff051ef6e3211d0"
+   ],
+   "size": {
+    "width": 200,
+    "height": 84.18148461755574,
+    "thickness": 1.6
+   },
+   "stats": "b61a21ac4381a867832ea98a",
+   "pieces": "655134554b661bfb5c4a8f4f",
+   "warnings": []
+  },
+  "\"OIL EL\" shards 10 shards seed 1": {
+   "starter": "f423129a1c432428aa6c5493",
+   "svg": "623e0e7d64aba0daa3970b2d",
+   "meshes": [
+    "da3b24e18004a77c7916ac7e",
+    "328bbb45f4cd5badf8151d18",
+    "bb240974000e9e1653afd996",
+    "82151e2510cf439171ad780c"
+   ],
+   "size": {
+    "width": 200,
+    "height": 84.18148461755574,
+    "thickness": 1.6
+   },
+   "stats": "aa45da8abb9683e8d1c1f4e8",
+   "pieces": "cd4b4dc1c0af06e2a29c61e2",
+   "warnings": []
+  },
+  "\"OIL EL\" shards 10 shards seed 2": {
+   "starter": "9f740eb5d8d36c59736b6e16",
+   "svg": "5a5e850478a71c9bac0015b9",
+   "meshes": [
+    "fdcdda9d83edee0b2292d72a",
+    "f5d0b50809a75a53e4397a58",
+    "eb0199cdda12a48d8dc80648",
+    "0fe550cecd1790827e2136e0"
+   ],
+   "size": {
+    "width": 200,
+    "height": 84.18148461755574,
+    "thickness": 1.6
+   },
+   "stats": "6d84aa3432b937f77355dcf8",
+   "pieces": "9498b63ffc41529d2f18fb3c",
+   "warnings": []
+  },
+  "\"OIL EL\" shards 10 shards seed 3": {
+   "starter": "ce5c49ed807cddb38ba89870",
+   "svg": "5bc7c146cc4e0c93fe024891",
+   "meshes": [
+    "3c25b2f237f15450b94c47a9",
+    "b49930c146f636ac0aa657ff",
+    "d0a562afd9fdbcf83134d8ec",
+    "175c000a15c285f2997331b6"
+   ],
+   "size": {
+    "width": 200,
+    "height": 84.18148461755574,
+    "thickness": 1.6
+   },
+   "stats": "7f83fd306a7cd76df67c01b6",
+   "pieces": "c3ab5b696b5b1fae47b6fceb",
+   "warnings": []
+  },
+  "\"OIL EL\" shards 10 halo seed 1": {
+   "starter": "6ad0bb9dfaaaedd9b27d6c7c",
+   "svg": "d7bcd6ed6314eea460d8c7a8",
+   "meshes": [
+    "3dcfa57a91464c16e59e067b",
+    "fe041caee44cbb9e97e394a9",
+    "865e59e0e475f257426d4943",
+    "e69f28d4ed36878faf2a1fde"
+   ],
+   "size": {
+    "width": 200,
+    "height": 84.18148461755574,
+    "thickness": 1.6
+   },
+   "stats": "8fe699a91380a3d9a7c05a0c",
+   "pieces": "2e922521e58c5c91b9602d62",
+   "warnings": [
+    "dropped-pieces"
+   ]
+  },
+  "\"OIL EL\" shards 10 halo seed 2": {
+   "starter": "6ad0bb9dfaaaedd9b27d6c7c",
+   "svg": "d7bcd6ed6314eea460d8c7a8",
+   "meshes": [
+    "3dcfa57a91464c16e59e067b",
+    "fe041caee44cbb9e97e394a9",
+    "865e59e0e475f257426d4943",
+    "e69f28d4ed36878faf2a1fde"
+   ],
+   "size": {
+    "width": 200,
+    "height": 84.18148461755574,
+    "thickness": 1.6
+   },
+   "stats": "8fe699a91380a3d9a7c05a0c",
+   "pieces": "2e922521e58c5c91b9602d62",
+   "warnings": [
+    "dropped-pieces"
+   ]
+  },
+  "\"OIL EL\" shards 10 halo seed 3": {
+   "starter": "6ad0bb9dfaaaedd9b27d6c7c",
+   "svg": "d7bcd6ed6314eea460d8c7a8",
+   "meshes": [
+    "3dcfa57a91464c16e59e067b",
+    "fe041caee44cbb9e97e394a9",
+    "865e59e0e475f257426d4943",
+    "e69f28d4ed36878faf2a1fde"
+   ],
+   "size": {
+    "width": 200,
+    "height": 84.18148461755574,
+    "thickness": 1.6
+   },
+   "stats": "8fe699a91380a3d9a7c05a0c",
+   "pieces": "2e922521e58c5c91b9602d62",
+   "warnings": [
+    "dropped-pieces"
+   ]
+  },
+  "\"\" shards 2 border seed 1": {
+   "starter": "eff93ad3fadb6fe119ff1861",
+   "svg": "02f9a6c0e750a4c468ac7e87",
+   "meshes": [
+    "6e76e4ce0128c7c7d2e76e3a",
+    "3daf3738961f1d580e40fbf8",
+    "1757e4a300b2d619c4cd0e16",
+    "350153e3a1d858926d29bf21"
+   ],
+   "size": {
+    "width": 200,
+    "height": 66.66666666666667,
+    "thickness": 1.6
+   },
+   "stats": "4ae5d3076625cdddf5ecccfb",
+   "pieces": "4daaf97eb3db385703509abb",
+   "warnings": []
+  },
+  "\"\" shards 2 border seed 2": {
+   "starter": "a3a311e4712e9d1d174103dc",
+   "svg": "e1c2e8cb9c7380e89b76f083",
+   "meshes": [
+    "8cbbc7ea73d94524153f35ee",
+    "4c8e28edeb0e05a4af10e2c0",
+    "20d1c5e88fc7e35bc2253467",
+    "7026bde32ee637d72261e779"
+   ],
+   "size": {
+    "width": 200,
+    "height": 66.66666666666667,
+    "thickness": 1.6
+   },
+   "stats": "4e253c2b8185122dc4abcc92",
+   "pieces": "d666603621804707515c00db",
+   "warnings": []
+  },
+  "\"\" shards 2 border seed 3": {
+   "starter": "e84e183f3756c41f55e8f636",
+   "svg": "0e2aa73d20e0eab2c4affd0f",
+   "meshes": [
+    "e9724ed02e69eba73992cc20",
+    "37bedacb0d4f83d77f83a6eb",
+    "c6ab3f7d8f1e251216b717b1",
+    "ff6fb5ff07b9c50beddccab9"
+   ],
+   "size": {
+    "width": 200,
+    "height": 66.66666666666667,
+    "thickness": 1.6
+   },
+   "stats": "017681c37cdf7453b8f417c7",
+   "pieces": "69b1ab18e909f9afde86ac88",
+   "warnings": []
+  },
+  "\"\" shards 2 shards seed 1": {
+   "starter": "61fc2e7e8b8033408bc7c8e5",
+   "svg": "57ae6464c1eae3d286f389fb",
+   "meshes": [
+    "da328a69fb02f6eee4f0f794",
+    "ede96bd642f48cabb3089fb0",
+    "43f40cf6b24bc30ffe26ffe3",
+    "3e704185664cc78b704c4abc"
+   ],
+   "size": {
+    "width": 200,
+    "height": 66.66666666666667,
+    "thickness": 1.6
+   },
+   "stats": "bb6d5bb69be4b91c601124e6",
+   "pieces": "ef1db3fc34fd9a2bc5de4727",
+   "warnings": []
+  },
+  "\"\" shards 2 shards seed 2": {
+   "starter": "beff6b585851eec50c6eee7d",
+   "svg": "0630aaa6c2b80f048a5eb39a",
+   "meshes": [
+    "7d6d7b8d784b7a72fe4a0af7",
+    "65852b1ba49932047c4e7ffc",
+    "82794832a48f30e3ff7f60de",
+    "e733fcfc9b94ea226a4a38b8"
+   ],
+   "size": {
+    "width": 200,
+    "height": 66.66666666666667,
+    "thickness": 1.6
+   },
+   "stats": "5414b795853b24132c5e217b",
+   "pieces": "8ecce0b8cd4ec2cd9f2d7d0f",
+   "warnings": []
+  },
+  "\"\" shards 2 shards seed 3": {
+   "starter": "e71129020507bd56ab466c97",
+   "svg": "60c935ec9c3c0616761d5730",
+   "meshes": [
+    "260625f55dccb51d8feea4bd",
+    "67aa2629f37a05d1faf377ae",
+    "1e2921a0b8322c1490632cf5",
+    "d23a4310e724c7f93197df25"
+   ],
+   "size": {
+    "width": 200,
+    "height": 66.66666666666667,
+    "thickness": 1.6
+   },
+   "stats": "390cb4c46c8113a6c0596c3f",
+   "pieces": "29feaa7825f3abe4364f0115",
+   "warnings": []
+  },
+  "\"\" shards 2 halo seed 1": {
+   "starter": "a6086d1d299d31deb7dec05f",
+   "svg": "ae81f57a4958fdba95dac43b",
+   "meshes": [
+    "bba70555142582102ed576d7",
+    "f4b9ba8b65aa5eb4adc68a89",
+    "9d73fdd502ad0f9db2d8e764",
+    "9a58ff0431939145b72185a3"
+   ],
+   "size": {
+    "width": 200,
+    "height": 66.66666666666667,
+    "thickness": 1.6
+   },
+   "stats": "eb58e5ee13a640b32b55a030",
+   "pieces": "80fb188c60b591decf0db847",
+   "warnings": []
+  },
+  "\"\" shards 2 halo seed 2": {
+   "starter": "a6086d1d299d31deb7dec05f",
+   "svg": "ae81f57a4958fdba95dac43b",
+   "meshes": [
+    "bba70555142582102ed576d7",
+    "f4b9ba8b65aa5eb4adc68a89",
+    "9d73fdd502ad0f9db2d8e764",
+    "9a58ff0431939145b72185a3"
+   ],
+   "size": {
+    "width": 200,
+    "height": 66.66666666666667,
+    "thickness": 1.6
+   },
+   "stats": "eb58e5ee13a640b32b55a030",
+   "pieces": "80fb188c60b591decf0db847",
+   "warnings": []
+  },
+  "\"\" shards 2 halo seed 3": {
+   "starter": "a6086d1d299d31deb7dec05f",
+   "svg": "ae81f57a4958fdba95dac43b",
+   "meshes": [
+    "bba70555142582102ed576d7",
+    "f4b9ba8b65aa5eb4adc68a89",
+    "9d73fdd502ad0f9db2d8e764",
+    "9a58ff0431939145b72185a3"
+   ],
+   "size": {
+    "width": 200,
+    "height": 66.66666666666667,
+    "thickness": 1.6
+   },
+   "stats": "eb58e5ee13a640b32b55a030",
+   "pieces": "80fb188c60b591decf0db847",
+   "warnings": []
+  },
+  "\"\" shards 6 border seed 1": {
+   "starter": "2dbac2cba63b5f413eb2fc81",
+   "svg": "f77c94a352528982d6428fdc",
+   "meshes": [
+    "7ea714853242f958ad7849c8",
+    "ac410d867589868d86d644c3",
+    "98d01216c50f058f8ebeff6d",
+    "7dcfc8e33fd5351961cd1a87"
+   ],
+   "size": {
+    "width": 200,
+    "height": 66.66666666666667,
+    "thickness": 1.6
+   },
+   "stats": "8998c61d7c0dff93a4c195ec",
+   "pieces": "f95dcaf3fb35ace1f34dc728",
+   "warnings": []
+  },
+  "\"\" shards 6 border seed 2": {
+   "starter": "11227afb102ca0e904513a78",
+   "svg": "f426b2ae2c06b884ac194295",
+   "meshes": [
+    "9ed48999c57bc7705eb01bc5",
+    "25afa1082a8715f1a6c61a51",
+    "c7aedd50b0940641fe66846c",
+    "489944df30d3432aa1121e80"
+   ],
+   "size": {
+    "width": 200,
+    "height": 66.66666666666667,
+    "thickness": 1.6
+   },
+   "stats": "0f0a2ea2cdb1d47e89b51c1d",
+   "pieces": "eab6bff0800131262e37a15a",
+   "warnings": []
+  },
+  "\"\" shards 6 border seed 3": {
+   "starter": "df5746f0848feb2ea9fc6c44",
+   "svg": "7ed47495d9788775531a9cf2",
+   "meshes": [
+    "967c1eae78e99f22bd585068",
+    "b3fc41845ce5298f55d6b7f2",
+    "54a9d059736c388942a60f9e",
+    "3bc0d8858e1ba9d64c94c808"
+   ],
+   "size": {
+    "width": 200,
+    "height": 66.66666666666667,
+    "thickness": 1.6
+   },
+   "stats": "91e5bb8488959f581db09023",
+   "pieces": "99f26b5867390cb273083075",
+   "warnings": []
+  },
+  "\"\" shards 6 shards seed 1": {
+   "starter": "259a9c64c902b623d269af5f",
+   "svg": "2cf1832a9721c72d23cbc86d",
+   "meshes": [
+    "f47b962483e833d2f5eb2e24",
+    "77e2ab239bb74f5f54aa7e7a",
+    "9f65732dfa53024f7441fc32",
+    "915dc3b79dd9a26694bd4fab"
+   ],
+   "size": {
+    "width": 200,
+    "height": 66.66666666666667,
+    "thickness": 1.6
+   },
+   "stats": "57272850b40ed2c8a3bb5111",
+   "pieces": "fa48244dc00087fdd93b97d9",
+   "warnings": []
+  },
+  "\"\" shards 6 shards seed 2": {
+   "starter": "0cbd7240ec0a564b5bfa82ee",
+   "svg": "82409aadfa56ff4b3b0be9cb",
+   "meshes": [
+    "1e2ebbd1ea0be7ac66601565",
+    "8e19cbd822ee14e204ffb55f",
+    "6257a67454c9dc3cba6a1a2e",
+    "0c9b6772cec79de00f30c47d"
+   ],
+   "size": {
+    "width": 200,
+    "height": 66.66666666666667,
+    "thickness": 1.6
+   },
+   "stats": "352cc9e72b33b48c0303bdb3",
+   "pieces": "e73d380ae8f739b20f66b3c2",
+   "warnings": []
+  },
+  "\"\" shards 6 shards seed 3": {
+   "starter": "5cfa3f6af2232d106bd609f0",
+   "svg": "1e86b4ed9f231b1fa654f1e5",
+   "meshes": [
+    "2b2ac0ef1f996fba521ad423",
+    "49c1b8ef8bcc17534d947942",
+    "7a467c72760afdf0c6fce101",
+    "3636046092dddef0d99c2e9e"
+   ],
+   "size": {
+    "width": 200,
+    "height": 66.66666666666667,
+    "thickness": 1.6
+   },
+   "stats": "db03ff2db59cff92cad2f5a0",
+   "pieces": "48234c4d9c04f372cc841fd5",
+   "warnings": []
+  },
+  "\"\" shards 6 halo seed 1": {
+   "starter": "b1d8a265b922b6c019a44740",
+   "svg": "192821430165f8ec65713efa",
+   "meshes": [
+    "1dded82e53bd0082e071a5a4",
+    "cf385a62fc7d156c185c40c9",
+    "2ca3b44436f697bb3fc195fd",
+    "9bc0d6b9c50cff11273df843"
+   ],
+   "size": {
+    "width": 200,
+    "height": 66.66666666666667,
+    "thickness": 1.6
+   },
+   "stats": "b46974f5adad84c94cc43420",
+   "pieces": "96c025ae0594389a2ee2b9de",
+   "warnings": []
+  },
+  "\"\" shards 6 halo seed 2": {
+   "starter": "b1d8a265b922b6c019a44740",
+   "svg": "192821430165f8ec65713efa",
+   "meshes": [
+    "1dded82e53bd0082e071a5a4",
+    "cf385a62fc7d156c185c40c9",
+    "2ca3b44436f697bb3fc195fd",
+    "9bc0d6b9c50cff11273df843"
+   ],
+   "size": {
+    "width": 200,
+    "height": 66.66666666666667,
+    "thickness": 1.6
+   },
+   "stats": "b46974f5adad84c94cc43420",
+   "pieces": "96c025ae0594389a2ee2b9de",
+   "warnings": []
+  },
+  "\"\" shards 6 halo seed 3": {
+   "starter": "b1d8a265b922b6c019a44740",
+   "svg": "192821430165f8ec65713efa",
+   "meshes": [
+    "1dded82e53bd0082e071a5a4",
+    "cf385a62fc7d156c185c40c9",
+    "2ca3b44436f697bb3fc195fd",
+    "9bc0d6b9c50cff11273df843"
+   ],
+   "size": {
+    "width": 200,
+    "height": 66.66666666666667,
+    "thickness": 1.6
+   },
+   "stats": "b46974f5adad84c94cc43420",
+   "pieces": "96c025ae0594389a2ee2b9de",
+   "warnings": []
+  },
+  "\"\" shards 10 border seed 1": {
+   "starter": "c2f54cd89cabc70ae55d6d8b",
+   "svg": "3fb71cafc2d7370d06e43776",
+   "meshes": [
+    "03ebb9caa07f7b123ce76534",
+    "8e1015d7b1988496d09ff6ec",
+    "a3ad6db3d1d3731ce3f66b6c",
+    "998114471cc8a96c3237b357"
+   ],
+   "size": {
+    "width": 200,
+    "height": 66.66666666666667,
+    "thickness": 1.6
+   },
+   "stats": "f06144f8df25023ab1f72c02",
+   "pieces": "056c446b9a824ca00847e421",
+   "warnings": []
+  },
+  "\"\" shards 10 border seed 2": {
+   "starter": "7509fd63cd13b93963a7f0b2",
+   "svg": "2075b235fae798e900f300a0",
+   "meshes": [
+    "01b26070584a6203ea0f34dc",
+    "edb7a99a862c3932a905bb3e",
+    "5b2fe3a0384b00d6bfa2a269",
+    "2fc61e7a08dbe227b1d1b0c1"
+   ],
+   "size": {
+    "width": 200,
+    "height": 66.66666666666667,
+    "thickness": 1.6
+   },
+   "stats": "34cdd504c2a3d6b91413e948",
+   "pieces": "d9fd8b6c4669919f2990c396",
+   "warnings": []
+  },
+  "\"\" shards 10 border seed 3": {
+   "starter": "db2507da655a2772936bcae2",
+   "svg": "b1eb482f9eb07f8c83d17a3b",
+   "meshes": [
+    "407f7aeb12275890ace6cf5a",
+    "3fd5ab0c30d6e788a5af0818",
+    "b16630034ebbac77c8de9004",
+    "03146f33ae90e3353eeca44f"
+   ],
+   "size": {
+    "width": 200,
+    "height": 66.66666666666667,
+    "thickness": 1.6
+   },
+   "stats": "d89fc4782c1d24dc8c8c8e7e",
+   "pieces": "9c3ac20d97f221a37fba9c93",
+   "warnings": []
+  },
+  "\"\" shards 10 shards seed 1": {
+   "starter": "99033d7d84831d03f4b9b6e0",
+   "svg": "86becfad39248924ba62f1b1",
+   "meshes": [
+    "280aa1b069337aa74dc1d566",
+    "ee8047bcc120dff8d69d6686",
+    "1149fd6069652ec79bf3a5de",
+    "d5e8b451b1448eb253bdfbcb"
+   ],
+   "size": {
+    "width": 200,
+    "height": 66.66666666666667,
+    "thickness": 1.6
+   },
+   "stats": "17cfa3381312eaed503a92f8",
+   "pieces": "eaee3f079d12ff91a1310aef",
+   "warnings": []
+  },
+  "\"\" shards 10 shards seed 2": {
+   "starter": "70880d94ff4fddd5eb9af1a1",
+   "svg": "02f548f223a80a7b2410e13a",
+   "meshes": [
+    "8a259d3c6afab787e0bf3bb8",
+    "b2315d7ecc7bc141e101d3f9",
+    "d7651e86f6d869a2a91a5988",
+    "a1513649480cf456b287ab26"
+   ],
+   "size": {
+    "width": 200,
+    "height": 66.66666666666667,
+    "thickness": 1.6
+   },
+   "stats": "92edcde3877ce44c32b8ab4f",
+   "pieces": "68f8953795ef0bf90bf517f3",
+   "warnings": []
+  },
+  "\"\" shards 10 shards seed 3": {
+   "starter": "dd12ee855f694c74f1f05ca5",
+   "svg": "0efc7cb57360227b0afae556",
+   "meshes": [
+    "ecab6bd3e122e6100d9e0d22",
+    "4769e5d654b0524acc5a17b6",
+    "e34c6092a54ebbc2f67fbbc1",
+    "a3ef2223fc4143a2ce1c8bf0"
+   ],
+   "size": {
+    "width": 200,
+    "height": 66.66666666666667,
+    "thickness": 1.6
+   },
+   "stats": "282f0efdf9b6c81cb2aca79b",
+   "pieces": "c2baa2271c8d41a630cd20bf",
+   "warnings": []
+  },
+  "\"\" shards 10 halo seed 1": {
+   "starter": "6a5ce1752b4fdfa7e95bc092",
+   "svg": "89482ddd205311a6d6d194f0",
+   "meshes": [
+    "acb2808cb2406f01da0782d7",
+    "61d7fd789280107c7c4e72eb",
+    "6074ec6f63c2268f223b1b6b",
+    "5d8d5d82f17119c3dba628dd"
+   ],
+   "size": {
+    "width": 200,
+    "height": 66.66666666666667,
+    "thickness": 1.6
+   },
+   "stats": "f59702f2951ce7196683cc64",
+   "pieces": "8e7ff1b95fd7262dfe43cbf5",
+   "warnings": []
+  },
+  "\"\" shards 10 halo seed 2": {
+   "starter": "6a5ce1752b4fdfa7e95bc092",
+   "svg": "89482ddd205311a6d6d194f0",
+   "meshes": [
+    "acb2808cb2406f01da0782d7",
+    "61d7fd789280107c7c4e72eb",
+    "6074ec6f63c2268f223b1b6b",
+    "5d8d5d82f17119c3dba628dd"
+   ],
+   "size": {
+    "width": 200,
+    "height": 66.66666666666667,
+    "thickness": 1.6
+   },
+   "stats": "f59702f2951ce7196683cc64",
+   "pieces": "8e7ff1b95fd7262dfe43cbf5",
+   "warnings": []
+  },
+  "\"\" shards 10 halo seed 3": {
+   "starter": "6a5ce1752b4fdfa7e95bc092",
+   "svg": "89482ddd205311a6d6d194f0",
+   "meshes": [
+    "acb2808cb2406f01da0782d7",
+    "61d7fd789280107c7c4e72eb",
+    "6074ec6f63c2268f223b1b6b",
+    "5d8d5d82f17119c3dba628dd"
+   ],
+   "size": {
+    "width": 200,
+    "height": 66.66666666666667,
+    "thickness": 1.6
+   },
+   "stats": "f59702f2951ce7196683cc64",
+   "pieces": "8e7ff1b95fd7262dfe43cbf5",
+   "warnings": []
+  }
+ }
+}

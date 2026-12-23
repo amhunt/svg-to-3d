@@ -5,6 +5,12 @@
 /** `[x0, y0, x1, y1]` in millimetres, origin at the panel's top-left, y down. */
 export type BriefBox = [number, number, number, number];
 
+/**
+ * The outline of a panel. `"rect"` is the default; `"round"` is a circle,
+ * `"oval"` an ellipse, and `"arched"` has straight sides under a round top.
+ */
+export type PanelShape = "rect" | "round" | "oval" | "arched";
+
 /** How many pieces to aim for; advice for the model, not a guarantee. */
 export type StainedGlassTargets = {
   /** Glass pieces outside the word. */
@@ -37,6 +43,10 @@ export type StainedGlassBrief = {
   targets: StainedGlassTargets;
   /** Where the letters' ink is: one string per row, `#` for ink. */
   map: { cell: number; rows: string[] } | null;
+  /** Left out for a rectangle. */
+  shape?: Exclude<PanelShape, "rect">;
+  /** Each line of text, full band width, when there are two. */
+  lines?: BriefBox[];
 };
 
 const BACKGROUND_TARGETS = [6, 9, 13, 18, 24, 31, 38, 46, 56, 68];
@@ -56,7 +66,10 @@ export function stainedGlassTargets(shards: number): StainedGlassTargets {
   };
 }
 
-const SYSTEM = `You design leaded stained-glass panels as SVG. A program turns your drawing into glass and lead: it puts lead of the correct width along every edge where two shapes meet and along every cut line, and it adds the frame and the exact letter outlines. Never draw lead, outlines or letterforms.
+// The system message is built from parts, so a panel with a word and a
+// panel with a picture share their format and their rules for glass. The
+// word version joins back to exactly what it was before scenes existed.
+const REPLY = `
 
 Reply with one <svg> element only. No markdown, comments, <style>, <defs>, <text>, transform, gradients or opacity.
 
@@ -68,17 +81,26 @@ Format
 - Every attribute value in double quotes.
 
 Groups
-- background: first a rect covering the viewBox in the ground color, then the composition. The band hides what is under it, so lines may run behind it.
+`;
+
+// A scene has no band, so it gets its own copy of the first rule
+const ENDS_ON_BAND = `
+- Every lead line ends on another lead line, the band, or the frame.`;
+const ENDS_ON_FRAME = `
+- Every lead line ends on another lead line or the frame.`;
+
+const LINES = ` A cut never stops in the middle of glass: run it a little past the line it ends on, and no further.
+- Lines meet in T-junctions. Avoid crossings, and never let more than three lines meet at a point.
+- Pieces are compact and roughly convex: no slivers, no long thin tapers, nothing longer than three times its width, no hourglass shapes, no deep inside curves. Where lines meet at a sharp angle, add a line from the point.
+- Pieces in one area are similar in size, and sizes change gradually.
+- Keep lines simple: straight lines or one gentle curve each, no wiggles.`;
+
+const WORD_SYSTEM = `You design leaded stained-glass panels as SVG. A program turns your drawing into glass and lead: it puts lead of the correct width along every edge where two shapes meet and along every cut line, and it adds the frame and the exact letter outlines. Never draw lead, outlines or letterforms.${REPLY}- background: first a rect covering the viewBox in the ground color, then the composition. The band hides what is under it, so lines may run behind it.
 - band: one rect over the band box in one flat color that contrasts with the letters. No cuts.
 - letters: one rect over the band box in the letter color. The program already leads each letter where its strokes join; add no cuts unless the theme asks for it.
 
 How glass is designed (follow all of these)
-- Build the background from the word outwards. Carry the band's edges or corners on to the frame, so the word sits in the structure instead of floating on it, then divide each area.
-- Every lead line ends on another lead line, the band, or the frame. A cut never stops in the middle of glass: run it a little past the line it ends on, and no further.
-- Lines meet in T-junctions. Avoid crossings, and never let more than three lines meet at a point.
-- Pieces are compact and roughly convex: no slivers, no long thin tapers, nothing longer than three times its width, no hourglass shapes, no deep inside curves. Where lines meet at a sharp angle, add a line from the point.
-- Pieces in one area are similar in size, and sizes change gradually.
-- Keep lines simple: straight lines or one gentle curve each, no wiggles.
+- Build the background from the word outwards. Carry the band's edges or corners on to the frame, so the word sits in the structure instead of floating on it, then divide each area.${ENDS_ON_BAND}${LINES}
 - Color: one ground color covers most of the background. Pick out about one piece in five in the other colors, spaced out, never two accent pieces side by side, and repeat them with a rhythm (both corners, both ends) rather than at random. Every palette color appears somewhere.
 - Strongest contrast between the letters and the band; the background frames them and doesn't compete.
 
@@ -91,6 +113,17 @@ Compositions that work (choose one unless the theme says otherwise)
 Example for a 100 x 40 panel, band x 18-82 y 11-29 (shards):
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 40"><g id="background"><rect width="100" height="40" fill="#3c8dea"/><path d="M82 40 L82 24 C90 27 96 28 105 25 L105 45 Z" fill="#fdbc00"/><path d="M-5 -5 L18.5 -5 L18.5 1 L-5 14 Z" fill="#cd000e"/><path fill="none" stroke="#000" d="M18 -5 L18 45"/><path fill="none" stroke="#000" d="M82 -5 L82 45"/><path fill="none" stroke="#000" d="M-5 22 C4 20 10 24 18.5 21"/><path fill="none" stroke="#000" d="M40 -1 C42 4 44 8 44 11.5"/><path fill="none" stroke="#000" d="M60 -1 C58 4 57 8 58 11.5"/><path fill="none" stroke="#000" d="M50 28.5 C50 34 48 37 47 41"/><path fill="none" stroke="#000" d="M81.5 10 C90 11 96 14 105 12"/></g><g id="band"><rect x="18" y="11" width="64" height="18" fill="#fdbc00"/></g><g id="letters"><rect x="18" y="11" width="64" height="18" fill="#cd000e"/></g></svg>`;
 
+const SCENE_SYSTEM = `You design leaded stained-glass panels as SVG. This panel has no words: it is a picture. A program turns your drawing into glass and lead: it puts lead of the correct width along every edge where two shapes meet and along every cut line, and it adds the frame. Never draw lead or outlines.${REPLY}- background: first a rect covering the viewBox in the ground color, then the picture.
+- band and letters: leave both empty.
+
+How glass is designed (follow all of these)
+- Draw the theme as one large subject in 3 to 7 simple shapes, over a ground split into sky, land or rays. Keep it bold and flat, like a window seen from across a room: no small details, no faces, no text.
+- Carry each edge of the subject on to the frame with a cut, so the subject sits in the structure instead of floating on it, then divide each area.${ENDS_ON_FRAME}${LINES}
+- Color: the subject in the strongest colors, the ground in the quieter ones, and no two pieces of one color side by side where it can be helped. Every palette color appears somewhere.
+
+Example for a 100 x 80 panel (theme: a sun over hills):
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80"><g id="background"><rect width="100" height="80" fill="#3c8dea"/><circle cx="50" cy="46" r="18" fill="#fdbc00"/><path d="M-5 58 C20 48 36 50 50 57 C64 50 80 48 105 58 L105 85 L-5 85 Z" fill="#cd000e"/><path fill="none" stroke="#000" d="M50 29 L50 -5"/><path fill="none" stroke="#000" d="M38 33.5 L20 -5"/><path fill="none" stroke="#000" d="M62 33.5 L80 -5"/><path fill="none" stroke="#000" d="M33 41 L-5 30"/><path fill="none" stroke="#000" d="M67 41 L105 30"/><path fill="none" stroke="#000" d="M25 52.5 L20 85"/><path fill="none" stroke="#000" d="M75 52.5 L80 85"/><path fill="none" stroke="#000" d="M50 57 L50 85"/></g><g id="band"></g><g id="letters"></g></svg>`;
+
 const n1 = (n: number) => String(Math.round(n * 10) / 10);
 const span = (a: number, b: number) => `${n1(a)}-${n1(b)}`;
 
@@ -102,6 +135,10 @@ const tidyNotes = (notes: string | undefined): string =>
  * The system and user messages for any chat model. Send them as they are;
  * the reply goes through `extractStainedGlassSvg` and then to
  * `buildStainedGlass`.
+ *
+ * A panel with no band gets a system message of its own, for a picture
+ * with no words: there `notes` says what the picture is of, and without
+ * them the model picks a simple subject from nature.
  *
  * `notes` is the one piece of free text ("a sun rising behind the letters").
  * It's trimmed to a line of 200 characters, but it is still someone's
@@ -116,9 +153,25 @@ export function stainedGlassPrompt(
   lines.push(
     `Panel ${n1(brief.width)} x ${n1(brief.height)} mm. Glass area x ${span(ix0, ix1)}, y ${span(iy0, iy1)}.`,
   );
+  if (brief.shape === "round" || brief.shape === "oval") {
+    lines.push(
+      `The panel is ${brief.shape === "round" ? "a circle" : "an ellipse"} filling the viewBox. Everything outside it is cut away, so run lines past the edge and keep the subject within the middle 70%.`,
+    );
+  } else if (brief.shape === "arched") {
+    const rise = Math.min(brief.width / 2, brief.height / 2);
+    lines.push(
+      `The top is an arc: the sides are straight below y ${n1(rise)} and the peak is at x ${n1(brief.width / 2)}, y 0. The corners above the arc are cut away.`,
+    );
+  }
   if (brief.band) {
     const [bx0, by0, bx1, by1] = brief.band;
     lines.push(`Band x ${span(bx0, bx1)}, y ${span(by0, by1)}.`);
+    if (brief.lines && brief.lines.length > 1) {
+      const [a, b] = brief.lines;
+      lines.push(
+        `Two lines of text: y ${span(a[1], a[3])} and y ${span(b[1], b[3])}. The program leads between them.`,
+      );
+    }
     lines.push("Letters:");
     for (const letter of brief.letters) {
       const [x0, y0, x1, y1] = letter.box;
@@ -142,9 +195,12 @@ export function stainedGlassPrompt(
       ? `Colors: letters ${brief.glass[0]}, band ${brief.glass[1 % brief.glass.length]}, ground ${brief.glass[2 % brief.glass.length]}${brief.glass.length > 3 ? `, accents ${brief.glass.slice(3).join(" ")}` : ""}.`
       : `Colors: ground ${brief.glass[2 % brief.glass.length]}, the rest as accents.`,
     `Targets: about ${brief.targets.background} background pieces.`,
-    `Theme: ${tidyNotes(options.notes) || "none: pick a composition, no motif"}`,
+    `Theme: ${tidyNotes(options.notes) || (brief.band ? "none: pick a composition, no motif" : "none: pick one simple subject from nature")}`,
   );
-  return { system: SYSTEM, user: lines.join("\n") };
+  return {
+    system: brief.band ? WORD_SYSTEM : SCENE_SYSTEM,
+    user: lines.join("\n"),
+  };
 }
 
 const HEX = /^#[0-9a-f]{6}$/;
@@ -244,7 +300,22 @@ export function parseStainedGlassBrief(value: unknown): StainedGlassBrief {
     };
   }
 
-  return {
+  let shape: StainedGlassBrief["shape"];
+  if (v.shape != null && v.shape !== "rect") {
+    if (v.shape !== "round" && v.shape !== "oval" && v.shape !== "arched") {
+      throw new TypeError("brief.shape must be rect, round, oval or arched");
+    }
+    shape = v.shape;
+  }
+  let lines: BriefBox[] | undefined;
+  if (v.lines != null) {
+    if (!Array.isArray(v.lines) || v.lines.length < 1 || v.lines.length > 2) {
+      throw new TypeError("brief.lines must list 1 or 2 boxes");
+    }
+    lines = v.lines.map((line, i) => box(line, `lines[${i}]`));
+  }
+
+  const brief: StainedGlassBrief = {
     width: num(v.width, "width", 1, 5000),
     height: num(v.height, "height", 1, 5000),
     frameWidth: num(v.frameWidth, "frameWidth", 0.01, 500),
@@ -263,6 +334,10 @@ export function parseStainedGlassBrief(value: unknown): StainedGlassBrief {
     },
     map,
   };
+  if (shape) brief.shape = shape;
+  // Lines of text belong to a band; a panel without one has no text to set
+  if (lines && brief.band) brief.lines = lines;
+  return brief;
 }
 
 /**

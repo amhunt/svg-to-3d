@@ -1,12 +1,28 @@
 import type { Vec2 } from "../solids.js";
-import { cubicPoints, quadPoints } from "./flatten.js";
-import { insideRings } from "./joins.js";
+import { grow, pointsOf, polygonsOf, regionOf, tidy } from "../shared/clip.js";
+import { PANEL_SHAPES, panelOutline } from "../shared/panelShape.js";
+import {
+  boundsOfRings,
+  distanceToRing,
+  insideRings,
+  ringArea,
+} from "../shared/rings.js";
+import {
+  placeRow,
+  rowUnits,
+  setLines,
+  type FontLike,
+  type TextRow,
+} from "../shared/text.js";
 import {
   stainedGlassTargets,
   type BriefBox,
+  type PanelShape,
   type StainedGlassBrief,
   type StainedGlassTargets,
 } from "./prompt.js";
+
+export type { FontLike, GlyphPathCommand } from "../shared/text.js";
 
 /**
  * The colors of the sign this was modelled on: lead first, then glass.
@@ -23,47 +39,26 @@ export const DEFAULT_STAINED_GLASS_PALETTE: readonly string[] = [
   "#a7d3f5", // pale blue
 ];
 
-/** One drawing command of a glyph outline, as opentype.js spells them. */
-export type GlyphPathCommand = {
-  type: string;
-  x?: number;
-  y?: number;
-  x1?: number;
-  y1?: number;
-  x2?: number;
-  y2?: number;
-};
-
-/**
- * The little of a font this needs. A font parsed by opentype.js fits as it
- * is — `layoutStainedGlass({ text, font: opentype.parse(bytes), width })` —
- * and so does anything else that can hand back a glyph's outline.
- */
-export interface FontLike {
-  unitsPerEm: number;
-  stringToGlyphs(text: string): {
-    /** 0 is the font's "missing glyph" box. */
-    index?: number;
-    /** The outline with its baseline at `y`, y pointing down. */
-    getPath(
-      x: number,
-      y: number,
-      fontSize: number,
-    ): { commands: GlyphPathCommand[] };
-  }[];
-}
-
 export type StainedGlassLayoutOptions = {
-  /** One line. Empty gives a plain panel with no word on it. */
-  text: string;
+  /**
+   * One line, or two as a list; blank lines are dropped, so `["A", ""]` is
+   * `"A"`. Empty gives a plain panel with no word on it, for a picture.
+   */
+  text: string | readonly string[];
   /** Required unless `text` is empty. */
   font?: FontLike;
+  /** Default `"rect"`. */
+  shape?: PanelShape;
   /**
-   * Overall width in mm, frame included. The height follows from the text:
-   * a longer word makes a flatter panel.
+   * Overall width in mm, frame included. On a rectangle the height follows
+   * from the text: a longer word makes a flatter panel.
    */
   width: number;
-  /** Overall height in mm. Only read when `text` is empty. */
+  /**
+   * Overall height in mm. A rectangle reads it only when `text` is empty
+   * (default a third of the width); a round panel never does. Default for
+   * an oval 0.7 × `width`, for an arch 0.8 × `width`, or 1.25 × with no text.
+   */
   height?: number;
   /** Width of the outer frame, mm. Default 3.7. */
   frameWidth?: number;
@@ -110,15 +105,23 @@ export type StainedGlassLetter = {
  * numbers from here, so they can't disagree about a size.
  */
 export type StainedGlassLayout = {
+  /** The lines of text set, joined by `"\n"`. */
   text: string;
   size: { width: number; height: number };
+  shape: PanelShape;
+  /** The panel's edge, one ring in mm, clockwise from the top-left. */
+  outline: Vec2[];
+  /** Where the glass ends and the frame begins; the frame lies between the two rings. */
+  glassOutline: Vec2[];
   frameWidth: number;
   leadWidth: number;
   minFeature: number;
-  /** The glass area: the panel less its frame. */
+  /** The box round the glass area: the panel less its frame. */
   inner: Box;
   /** The box around the word, or null when there's no text. */
   band: Box | null;
+  /** Each line of text, the band's full width; none with no text. */
+  lines: Box[];
   letters: StainedGlassLetter[];
   /** Lead, then glass; `colors` long. */
   palette: string[];
@@ -183,95 +186,6 @@ function paletteFor(
   return used;
 }
 
-/** A glyph's outline as closed rings, in whatever units the path is in. */
-function ringsOf(commands: GlyphPathCommand[], tolerance: number): Vec2[][] {
-  const rings: Vec2[][] = [];
-  let ring: Vec2[] = [];
-  let at: Vec2 = { x: 0, y: 0 };
-  const close = () => {
-    if (ring.length >= 3) rings.push(ring);
-    ring = [];
-  };
-  for (const c of commands) {
-    const to = { x: c.x ?? at.x, y: c.y ?? at.y };
-    switch (c.type) {
-      case "M":
-        close();
-        ring = [to];
-        at = to;
-        break;
-      case "L":
-        ring.push(to);
-        at = to;
-        break;
-      case "Q":
-        ring.push(
-          ...quadPoints(
-            at,
-            { x: c.x1 ?? at.x, y: c.y1 ?? at.y },
-            to,
-            tolerance,
-          ),
-        );
-        at = to;
-        break;
-      case "C":
-        ring.push(
-          ...cubicPoints(
-            at,
-            { x: c.x1 ?? at.x, y: c.y1 ?? at.y },
-            { x: c.x2 ?? to.x, y: c.y2 ?? to.y },
-            to,
-            tolerance,
-          ),
-        );
-        at = to;
-        break;
-      case "Z":
-        close();
-        break;
-    }
-  }
-  close();
-  return rings;
-}
-
-const boundsOfRings = (rings: Vec2[][]): [number, number, number, number] => {
-  let x0 = Infinity,
-    y0 = Infinity,
-    x1 = -Infinity,
-    y1 = -Infinity;
-  for (const ring of rings) {
-    for (const p of ring) {
-      if (p.x < x0) x0 = p.x;
-      if (p.y < y0) y0 = p.y;
-      if (p.x > x1) x1 = p.x;
-      if (p.y > y1) y1 = p.y;
-    }
-  }
-  return [x0, y0, x1, y1];
-};
-
-const ringArea = (ring: Vec2[]): number => {
-  let a = 0;
-  for (let i = 0, n = ring.length; i < n; i++) {
-    const p = ring[i];
-    const q = ring[(i + 1) % n];
-    a += p.x * q.y - q.x * p.y;
-  }
-  return a / 2;
-};
-
-const ringLength = (ring: Vec2[]): number => {
-  let len = 0;
-  for (let i = 0, n = ring.length; i < n; i++) {
-    const p = ring[i];
-    const q = ring[(i + 1) % n];
-    len += Math.hypot(q.x - p.x, q.y - p.y);
-  }
-  return len;
-};
-
 const briefBox = (b: Box): BriefBox => [
   b.x,
   b.y,
@@ -280,19 +194,61 @@ const briefBox = (b: Box): BriefBox => [
 ];
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
+/** A ring inset by `by` mm: where a frame that wide leaves off. */
+function insetRing(ring: Vec2[], by: number): Vec2[] {
+  const limit = 1e5;
+  const polys = polygonsOf(grow(regionOf([ring], limit), -by));
+  let best: Vec2[] = [];
+  let bestArea = 0;
+  for (const poly of polys) {
+    const tidied = tidy(poly);
+    if (!tidied) continue;
+    const points = pointsOf(tidied.outline);
+    const area = Math.abs(ringArea(points));
+    if (area > bestArea) {
+      best = points;
+      bestArea = area;
+    }
+  }
+  // Clockwise on screen, like the panel's own outline
+  return ringArea(best) < 0 ? best.reverse() : best;
+}
+
+const snap = (n: number) => Math.round(n * 1000) / 1000;
+
+/** `[x0, y0, x1, y1]` of one ring. */
+const ringBounds = (ring: Vec2[]): [number, number, number, number] => {
+  let x0 = Infinity,
+    y0 = Infinity,
+    x1 = -Infinity,
+    y1 = -Infinity;
+  for (const p of ring) {
+    if (p.x < x0) x0 = p.x;
+    if (p.y < y0) y0 = p.y;
+    if (p.x > x1) x1 = p.x;
+    if (p.y > y1) y1 = p.y;
+  }
+  return [x0, y0, x1, y1];
+};
+
 /**
  * Measure a panel out. Nothing is drawn yet: this settles how big the
  * panel is, where the frame ends and where each letter sits, in
  * millimetres with the origin at the top-left.
  *
  * The letters are set a lead's width apart, ink to ink, and the word is
- * given the same margin of glass on all four sides. Fixing `width` then
- * fixes everything: the letters scale until the word and its margins fill
- * the width, and the height is whatever that makes it.
+ * given the same margin of glass on all four sides. On a rectangle, fixing
+ * `width` then fixes everything: the letters scale until the word and its
+ * margins fill the width, and the height is whatever that makes it. On a
+ * round, oval or arched panel the size is given, and the word is as big as
+ * fits inside the glass with that margin all round: centred, or on an arch
+ * resting low, leaving the arch above it.
+ *
+ * Two lines share one letter size, are centred, and sit a lead apart.
  *
  * Throws a `RangeError` for a size that can't work — a width too small for
- * the word, a negative lead. Characters the font can't draw are left out
- * and listed in `missing`.
+ * the word, a negative lead, three lines. Characters the font can't draw
+ * are left out and listed in `missing`.
  */
 export function layoutStainedGlass(
   options: StainedGlassLayoutOptions,
@@ -311,66 +267,93 @@ export function layoutStainedGlass(
   if (frameWidth < leadWidth / 2) {
     throw new RangeError("frameWidth can't be less than half of leadWidth");
   }
+  const shape: PanelShape = options.shape ?? "rect";
+  if (!PANEL_SHAPES.includes(shape)) {
+    throw new RangeError(`shape must be one of ${PANEL_SHAPES.join(", ")}`);
+  }
+
+  const given: readonly unknown[] =
+    typeof options.text === "string" || options.text == null
+      ? [options.text ?? ""]
+      : Array.isArray(options.text)
+        ? options.text
+        : [options.text];
+  if (given.length > 2) {
+    throw new RangeError("text can have at most two lines");
+  }
+  if (given.some((line) => typeof line !== "string")) {
+    throw new RangeError("text must be a string or a list of strings");
+  }
+  // Blank lines are dropped, so ["A", ""] is the same panel as "A"
+  const textLines = (given as string[])
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
 
   const warnings: StainedGlassWarning[] = [];
-  const missing: string[] = [];
-  const text = options.text ?? "";
-  const chars = Array.from(text.trim());
-
-  // Each character's outline in font units, baseline at y = 0.
-  type Slot =
-    | {
-        char: string;
-        commands: GlyphPathCommand[];
-        box: [number, number, number, number];
-      }
-    | { gap: true };
-  const slots: Slot[] = [];
-  if (chars.length > 0) {
-    const font = options.font;
-    if (!font) throw new RangeError("a font is required to set text");
-    const em = font.unitsPerEm || 1000;
-    for (const char of chars) {
-      if (/\s/.test(char)) {
-        if (slots.length > 0 && !("gap" in slots[slots.length - 1]))
-          slots.push({ gap: true });
-        continue;
-      }
-      // A soft hyphen, a zero-width joiner: there, but not a letter. A
-      // font may well draw one, and a sign shouldn't.
-      if (/\p{C}/u.test(char)) continue;
-      const glyph = font.stringToGlyphs(char)[0];
-      const commands =
-        glyph && glyph.index !== 0 ? glyph.getPath(0, 0, em).commands : [];
-      const rough = ringsOf(commands, em / 400);
-      if (rough.length === 0) {
-        if (!missing.includes(char)) missing.push(char);
-        continue;
-      }
-      slots.push({ char, commands, box: boundsOfRings(rough) });
-    }
-    while (slots.length > 0 && "gap" in slots[slots.length - 1]) slots.pop();
-  }
+  const set = setLines(textLines, options.font);
+  const missing = set.missing;
+  const rows = set.rows.filter((row) => row.glyphs.length > 0);
   if (missing.length > 0) {
     warnings.push({
       code: "missing-glyph",
       message: `The font has no glyph for ${missing.map((c) => `"${c}"`).join(", ")}, so ${missing.length === 1 ? "it was" : "they were"} left out.`,
     });
   }
+  // Each kept row's text, to name the line that doesn't fit
+  const rowText = textLines.filter((_, i) => set.rows[i].glyphs.length > 0);
+  const tooNarrow = (row: number) =>
+    new RangeError(
+      `${width} mm is too narrow for "${rowText[row]}" with ${leadWidth} mm lead: widen the panel, thin the lead or shorten the text`,
+    );
+  const tooSmall = (row: number, height: number) =>
+    new RangeError(
+      `${round2(width)} x ${round2(height)} mm is too small for "${rowText[row]}" with ${leadWidth} mm lead: enlarge the panel, thin the lead or shorten the text`,
+    );
 
-  const glyphs = slots.filter(
-    (s): s is Exclude<Slot, { gap: true }> => !("gap" in s),
-  );
   const inner0 = { x: frameWidth, y: frameWidth };
   let height: number;
   let band: Box | null = null;
+  let lines: Box[] = [];
   const letters: StainedGlassLetter[] = [];
+  let thinnest = Infinity;
+  let outline: Vec2[] = [];
+  let glassOutline: Vec2[] = [];
 
-  if (glyphs.length === 0) {
+  if (shape !== "rect") {
+    height =
+      shape === "round"
+        ? width
+        : positive(
+            options.height,
+            (shape === "oval" ? 0.7 : rows.length ? 0.8 : 1.25) * width,
+            "height",
+          );
+    outline = panelOutline(shape, width, height);
+    glassOutline = insetRing(outline, frameWidth);
+    if (glassOutline.length < 3) {
+      throw new RangeError(
+        "the frame leaves no room for glass: widen the panel or thin the frame",
+      );
+    }
+    if (rows.length > 0) {
+      const set = fitInside(rows, glassOutline, {
+        width,
+        height,
+        margin,
+        spacing,
+        leadWidth,
+        resting: shape === "arched",
+      });
+      if ("limit" in set) throw tooSmall(set.limit, height);
+      ({ band, lines, thinnest } = set);
+      letters.push(...set.letters);
+    }
+  } else if (rows.length === 0) {
     height = positive(options.height, width / 3, "height");
-  } else {
-    const top = Math.min(...glyphs.map((g) => g.box[1]));
-    const bottom = Math.max(...glyphs.map((g) => g.box[3]));
+  } else if (rows.length === 1) {
+    // One line on a rectangle: the arithmetic 0.4.0 shipped, in its order,
+    // so every panel made before comes out the same to the last bit
+    const { slots, top, bottom } = rows[0];
     const bandUnits = bottom - top;
     const gapUnits = 0.35 * bandUnits;
     let inkUnits = 0;
@@ -385,41 +368,20 @@ export function layoutStainedGlass(
       (width - 2 * frameWidth - gaps * spacing) /
       (inkUnits + 2 * margin * bandUnits);
     const bandHeight = bandUnits * scale;
-    if (!(scale > 0) || bandHeight < 4 * leadWidth) {
-      throw new RangeError(
-        `${width} mm is too narrow for "${chars.join("")}" with ${leadWidth} mm lead: widen the panel, thin the lead or shorten the text`,
-      );
-    }
+    if (!(scale > 0) || bandHeight < 4 * leadWidth) throw tooNarrow(0);
     const pad = margin * bandHeight;
     height = 2 * frameWidth + 2 * pad + bandHeight;
     const bandX = inner0.x + pad;
     const bandY = inner0.y + pad;
-    const tolerance = 0.02 / scale;
-    let cursor = bandX;
-    let thinnest = Infinity;
-    for (const slot of slots) {
-      if ("gap" in slot) {
-        cursor += gapUnits * scale + spacing;
-        continue;
-      }
-      const dx = cursor - slot.box[0] * scale;
-      const dy = bandY - top * scale;
-      const rings = ringsOf(slot.commands, tolerance).map((ring) =>
-        ring.map((p) => ({ x: p.x * scale + dx, y: p.y * scale + dy })),
-      );
-      const [x0, y0, x1, y1] = boundsOfRings(rings);
-      letters.push({
-        char: slot.char,
-        box: { x: x0, y: y0, width: x1 - x0, height: y1 - y0 },
-        rings,
-      });
-      // Twice the area over the perimeter is the stroke width of anything
-      // long and thin, which is what a letter is.
-      const area = Math.abs(rings.reduce((sum, r) => sum + ringArea(r), 0));
-      const perimeter = rings.reduce((sum, r) => sum + ringLength(r), 0);
-      if (perimeter > 0) thinnest = Math.min(thinnest, (2 * area) / perimeter);
-      cursor = x1 + spacing;
-    }
+    const placed = placeRow(rows[0], {
+      scale,
+      x: bandX,
+      y: bandY,
+      gapUnits,
+      spacing,
+    });
+    letters.push(...placed.letters);
+    thinnest = placed.thinnest;
     const last = letters[letters.length - 1];
     band = {
       x: bandX,
@@ -427,21 +389,71 @@ export function layoutStainedGlass(
       width: last.box.x + last.box.width - bandX,
       height: bandHeight,
     };
-    if (thinnest < leadWidth + minFeature) {
-      warnings.push({
-        code: "thin-letters",
-        message: `The letters' strokes are about ${round2(thinnest)} mm wide, which leaves little glass beside ${leadWidth} mm lead. A heavier font, a wider panel or thinner lead will read better.`,
-      });
-    }
+    lines = [{ ...band }];
+  } else {
+    // Two lines on a rectangle: one letter size, the largest at which the
+    // longer line and its margins fill the width
+    const tallUnits = Math.max(...rows.map((r) => r.bottom - r.top));
+    const gapUnits = 0.35 * tallUnits;
+    const inks = rows.map((r) => rowUnits(r, gapUnits));
+    const gaps = rows.map((r) => r.slots.length - 1);
+    const scales = rows.map(
+      (_, i) =>
+        (width - 2 * frameWidth - gaps[i] * spacing) /
+        (inks[i] + 2 * margin * tallUnits),
+    );
+    const scale = Math.min(...scales);
+    const heights = rows.map((r) => (r.bottom - r.top) * scale);
+    // The line that sets the size is the one to name
+    if (!(scale > 0) || Math.min(...heights) < 4 * leadWidth)
+      throw tooNarrow(scales.indexOf(scale));
+    const pad = margin * tallUnits * scale;
+    height =
+      2 * frameWidth +
+      2 * pad +
+      heights.reduce((a, b) => a + b, 0) +
+      leadWidth * (rows.length - 1);
+    const set = setRows(rows, {
+      scale,
+      centre: width / 2,
+      y: inner0.y + pad,
+      gapUnits,
+      spacing,
+      leadWidth,
+      widths: inks.map((ink, i) => ink * scale + gaps[i] * spacing),
+    });
+    ({ band, lines, thinnest } = set);
+    letters.push(...set.letters);
+  }
+  if (shape === "rect") {
+    outline = panelOutline("rect", width, height);
+    glassOutline = [
+      { x: frameWidth, y: frameWidth },
+      { x: width - frameWidth, y: frameWidth },
+      { x: width - frameWidth, y: height - frameWidth },
+      { x: frameWidth, y: height - frameWidth },
+    ];
+  }
+  if (letters.length > 0 && thinnest < leadWidth + minFeature) {
+    warnings.push({
+      code: "thin-letters",
+      message: `The letters' strokes are about ${round2(thinnest)} mm wide, which leaves little glass beside ${leadWidth} mm lead. A heavier font, a wider panel or thinner lead will read better.`,
+    });
   }
 
   const size = { width, height };
-  const inner: Box = {
-    x: frameWidth,
-    y: frameWidth,
-    width: width - 2 * frameWidth,
-    height: height - 2 * frameWidth,
-  };
+  let inner: Box;
+  if (shape === "rect") {
+    inner = {
+      x: frameWidth,
+      y: frameWidth,
+      width: width - 2 * frameWidth,
+      height: height - 2 * frameWidth,
+    };
+  } else {
+    const [x0, y0, x1, y1] = ringBounds(glassOutline);
+    inner = { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
+  }
   if (inner.width < 4 * leadWidth || inner.height < 4 * leadWidth) {
     throw new RangeError(
       "the frame leaves no room for glass: widen the panel or thin the frame",
@@ -451,7 +463,10 @@ export function layoutStainedGlass(
   // Don't ask for more pieces than there is room to print.
   const targets = stainedGlassTargets(shards);
   const bandArea = band ? band.width * band.height : 0;
-  const backgroundArea = inner.width * inner.height - bandArea;
+  const backgroundArea =
+    shape === "rect"
+      ? inner.width * inner.height - bandArea
+      : Math.abs(ringArea(glassOutline)) - bandArea;
   targets.background = Math.max(
     2,
     Math.min(
@@ -476,7 +491,7 @@ export function layoutStainedGlass(
   // A coarse picture of where the ink is, so the model can aim its cuts.
   let map: StainedGlassBrief["map"] = null;
   if (band) {
-    const cell = Math.max(band.height / 8, band.width / 96);
+    const cell = Math.max(band.height / (8 * lines.length), band.width / 96);
     const columns = Math.max(1, Math.round(band.width / cell));
     const rowCount = Math.max(1, Math.round(band.height / cell));
     const rows: string[] = [];
@@ -512,15 +527,23 @@ export function layoutStainedGlass(
     targets,
     map,
   };
+  // Only what a rectangle with one line doesn't have, so its brief (and the
+  // prompt made from it) is what it always was
+  if (shape !== "rect") brief.shape = shape;
+  if (lines.length > 1) brief.lines = lines.map(roundBox);
 
   return {
-    text: chars.join(""),
+    text: textLines.join("\n"),
     size,
+    shape,
+    outline: outline,
+    glassOutline: glassOutline,
     frameWidth,
     leadWidth,
     minFeature,
     inner,
     band,
+    lines,
     letters,
     palette,
     shards,
@@ -529,4 +552,142 @@ export function layoutStainedGlass(
     warnings,
     brief,
   };
+}
+
+/**
+ * Set rows centred on x = `centre`, the first with its ink's top at `y`,
+ * each `leadWidth` below the last.
+ */
+function setRows(
+  rows: TextRow[],
+  o: {
+    scale: number;
+    centre: number;
+    y: number;
+    gapUnits: number;
+    spacing: number;
+    leadWidth: number;
+    widths: number[];
+  },
+): {
+  band: Box;
+  lines: Box[];
+  letters: StainedGlassLetter[];
+  thinnest: number;
+} {
+  const letters: StainedGlassLetter[] = [];
+  const lines: Box[] = [];
+  let thinnest = Infinity;
+  let y = o.y;
+  rows.forEach((row, i) => {
+    const placed = placeRow(row, {
+      scale: o.scale,
+      // Centring halves a width, which can land a line half way between
+      // two steps of the clipping grid: rounded one way for a letter and
+      // the other for the band beside it, that leaves a sliver no mesh can
+      // close. A whole micron can't be half way.
+      x: snap(o.centre - o.widths[i] / 2),
+      y: i === 0 ? snap(y) : y,
+      gapUnits: o.gapUnits,
+      spacing: o.spacing,
+    });
+    letters.push(...placed.letters);
+    thinnest = Math.min(thinnest, placed.thinnest);
+    // The line's box is the ink's own, so their edges agree to the bit
+    const [x0, y0, x1, y1] = boundsOfRings(
+      placed.letters.flatMap((l) => l.rings),
+    );
+    lines.push({ x: x0, y: y0, width: x1 - x0, height: y1 - y0 });
+    y = y1 + o.leadWidth;
+  });
+  const x0 = Math.min(...lines.map((l) => l.x));
+  const x1 = Math.max(...lines.map((l) => l.x + l.width));
+  const top = lines[0].y;
+  const last = lines[lines.length - 1];
+  const band = {
+    x: x0,
+    y: top,
+    width: x1 - x0,
+    height: last.y + last.height - top,
+  };
+  for (const line of lines) {
+    line.x = band.x;
+    line.width = band.width;
+  }
+  return { band, lines, letters, thinnest };
+}
+
+/**
+ * The largest letters whose band, with `margin` × the tallest line of
+ * glass round it, fits inside `glass`: found by halving the step 40 times.
+ * The glass is convex, so the band fits when its four corners do. When no
+ * size does, `limit` is the index of the widest row.
+ */
+function fitInside(
+  rows: TextRow[],
+  glass: Vec2[],
+  o: {
+    width: number;
+    height: number;
+    margin: number;
+    spacing: number;
+    leadWidth: number;
+    /** Rest the band near the bottom, leaving the top free (an arch). */
+    resting: boolean;
+  },
+): ReturnType<typeof setRows> | { limit: number } {
+  const tallUnits = Math.max(...rows.map((r) => r.bottom - r.top));
+  const gapUnits = 0.35 * tallUnits;
+  const inks = rows.map((r) => rowUnits(r, gapUnits));
+  const gaps = rows.map((r) => r.slots.length - 1);
+  const [gx0, gy0, gx1, gy1] = ringBounds(glass);
+  const between = o.leadWidth * (rows.length - 1);
+  const place = (scale: number) => {
+    const widths = inks.map((ink, i) => ink * scale + gaps[i] * o.spacing);
+    const w = Math.max(...widths);
+    const h =
+      rows.reduce((sum, r) => sum + (r.bottom - r.top) * scale, 0) + between;
+    const pad = o.margin * tallUnits * scale;
+    const y = o.resting ? gy1 - pad - h : (gy0 + gy1) / 2 - h / 2;
+    return { widths, x: (gx0 + gx1) / 2 - w / 2, y, w, h, pad };
+  };
+  const fits = (scale: number): boolean => {
+    const { x, y, w, h, pad } = place(scale);
+    for (const p of [
+      { x, y },
+      { x: x + w, y },
+      { x: x + w, y: y + h },
+      { x, y: y + h },
+    ]) {
+      if (!insideRings(p.x, p.y, [glass])) return false;
+      // A micron's grace: an arched band rests exactly `pad` off the bottom
+      if (distanceToRing(glass, p) < pad - 1e-3) return false;
+    }
+    return true;
+  };
+  let lo = 0;
+  let hi = (gx1 - gx0) / Math.max(...inks);
+  if (fits(hi)) lo = hi;
+  for (let i = 0; i < 40 && lo !== hi; i++) {
+    const mid = (lo + hi) / 2;
+    if (fits(mid)) lo = mid;
+    else hi = mid;
+  }
+  const scale = lo;
+  const heights = rows.map((r) => (r.bottom - r.top) * scale);
+  if (!(scale > 0) || Math.min(...heights) < 4 * o.leadWidth) {
+    // Too small: the widest line is the one to name
+    const widths = place(hi).widths;
+    return { limit: widths.indexOf(Math.max(...widths)) };
+  }
+  const { widths, y } = place(scale);
+  return setRows(rows, {
+    scale,
+    centre: (gx0 + gx1) / 2,
+    y,
+    gapUnits,
+    spacing: o.spacing,
+    leadWidth: o.leadWidth,
+    widths,
+  });
 }
