@@ -459,15 +459,45 @@ export type SvgDom = {
   XMLSerializer: typeof XMLSerializer;
 };
 
-export type AnalyzeOptions = {
-  /** What to parse with, when there's no global `DOMParser`. */
-  dom?: SvgDom;
+/** Limits for SVGs from strangers. None apply unless set. */
+export type SvgLimits = {
   /**
    * Throw if the SVG would draw more elements than this, counting each copy
    * a `<use>` makes. A few hundred bytes of nested ones can ask for millions.
    */
   maxElements?: number;
+  /** Throw if the outlines have more points than this, curves flattened. */
+  maxPoints?: number;
+  /**
+   * Throw if the art overlaps itself more than this. It adds up the edges
+   * near each other within a path, and the points of everything painted over
+   * each color. This is what makes a small file slow, not its size.
+   */
+  maxOverlaps?: number;
 };
+
+export type AnalyzeOptions = SvgLimits & {
+  /** What to parse with, when there's no global `DOMParser`. */
+  dom?: SvgDom;
+};
+
+/** The SVG is fine, but bigger than one of the limits it was given. */
+export class SvgLimitError extends RangeError {
+  readonly limit: keyof SvgLimits;
+  readonly max: number;
+
+  constructor(limit: keyof SvgLimits, max: number) {
+    const what = {
+      maxElements: `draws more than ${max} elements`,
+      maxPoints: `has more than ${max} points in its outlines`,
+      maxOverlaps: "has too many overlapping edges or shapes",
+    }[limit];
+    super(`That SVG ${what}`);
+    this.name = "SvgLimitError";
+    this.limit = limit;
+    this.max = max;
+  }
+}
 
 const BROKEN = "That file isn't an SVG, or the XML inside it is broken";
 
@@ -616,11 +646,9 @@ function prepareSvg(svgText: string, options: AnalyzeOptions): Prepared {
     defs.appendChild(el);
   }
 
-  const drawn = countDrawn(root);
-  if (drawn > (options.maxElements ?? Infinity)) {
-    throw new RangeError(
-      `That SVG draws ${drawn} elements, more than the limit of ${options.maxElements}`,
-    );
+  const { maxElements = Infinity } = options;
+  if (countDrawn(root) > maxElements) {
+    throw new SvgLimitError("maxElements", maxElements);
   }
 
   const text = new dom.XMLSerializer().serializeToString(doc);
@@ -733,6 +761,81 @@ function loadSvg(text: string, dom?: SvgDom) {
   }
 }
 
+/** Pairs of edges in a path whose boxes overlap, given up on past `max`. */
+function edgesNearby(rings: Vec2[][], max: number): number {
+  const edges = rings.flatMap((ring) =>
+    ring.map((p, i) => bboxOf([p, ring[(i + 1) % ring.length]])),
+  );
+  edges.sort((a, b) => a.minX - b.minX);
+  let pairs = 0;
+  for (let i = 0; i < edges.length; i++) {
+    const a = edges[i];
+    for (let j = i + 1; j < edges.length && edges[j].minX < a.maxX; j++) {
+      const b = edges[j];
+      if (b.minY < a.maxY && b.maxY > a.minY && ++pairs > max) return pairs;
+    }
+  }
+  return pairs;
+}
+
+/** Adds up what a drawing will cost to build, and throws once it's too much. */
+class Meter {
+  private points = 0;
+  private overlaps = 0;
+  private readonly maxPoints: number;
+  private readonly maxOverlaps: number;
+
+  constructor({ maxPoints = Infinity, maxOverlaps = Infinity }: SvgLimits) {
+    this.maxPoints = maxPoints;
+    this.maxOverlaps = maxOverlaps;
+  }
+
+  private addOverlaps(count: number): void {
+    this.overlaps += count;
+    if (this.overlaps > this.maxOverlaps) {
+      throw new SvgLimitError("maxOverlaps", this.maxOverlaps);
+    }
+  }
+
+  /** Before a path's holes and crossings are worked out, the slow part. */
+  path(path: ShapePath): void {
+    if (this.maxPoints === Infinity && this.maxOverlaps === Infinity) return;
+    const rings = path.subPaths.map((sub) => sub.getPoints(CURVE_SEGMENTS));
+    for (const ring of rings) this.points += ring.length;
+    if (this.points > this.maxPoints) {
+      throw new SvgLimitError("maxPoints", this.maxPoints);
+    }
+    if (this.maxOverlaps !== Infinity) {
+      this.addOverlaps(edgesNearby(rings, this.maxOverlaps));
+    }
+  }
+
+  /** Before `flattenLayers` cuts each run of one color by those above it. */
+  layers(layers: SvgLayer[]): void {
+    if (this.maxOverlaps === Infinity) return;
+    const runs: { color: string; bbox: BBox; points: number }[] = [];
+    for (const { color, shapes } of layers) {
+      const points = shapes.flatMap((shape) => ringsOf(shape).flat());
+      const bbox = bboxOf(points);
+      const last = runs.at(-1);
+      if (last?.color === color) {
+        last.points += points.length;
+        last.bbox = {
+          minX: Math.min(last.bbox.minX, bbox.minX),
+          minY: Math.min(last.bbox.minY, bbox.minY),
+          maxX: Math.max(last.bbox.maxX, bbox.maxX),
+          maxY: Math.max(last.bbox.maxY, bbox.maxY),
+        };
+      } else runs.push({ color, bbox, points: points.length });
+    }
+    runs.forEach((run, i) => {
+      for (const above of runs.slice(i + 1)) {
+        if (bboxesOverlap(above.bbox, run.bbox)) this.addOverlaps(above.points);
+      }
+    });
+  }
+}
+
 type PathStyle = {
   fill?: string;
   fillRule?: string;
@@ -746,7 +849,8 @@ type PathStyle = {
 /**
  * Parse an SVG and group its filled shapes by color. It builds no meshes, so
  * it can run on its own to list the colors.
- * Throws when the text isn't an SVG at all.
+ * Throws when the text isn't an SVG at all, or an `SvgLimitError` when it's
+ * over one of the limits in `options`.
  */
 export function analyzeSvg(
   svgText: string,
@@ -755,6 +859,7 @@ export function analyzeSvg(
   const prepared = prepareSvg(svgText, options);
   const data = loadSvg(prepared.text, options.dom);
   const { skipped } = prepared;
+  const meter = new Meter(options);
 
   const shapesByColor = new Map<string, Shape[]>();
   const layers: SvgLayer[] = [];
@@ -799,6 +904,7 @@ export function analyzeSvg(
     }
     if (alpha < 1) translucent.add(fill.hex);
 
+    meter.path(path);
     const shapes = shapesOf(path, style.fillRule === "evenodd");
     if (shapes.length === 0) continue;
 
@@ -809,6 +915,7 @@ export function analyzeSvg(
     layers.push({ color, shapes });
   }
 
+  meter.layers(layers);
   skipped.translucent = Array.from(translucent);
 
   return {

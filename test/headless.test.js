@@ -4,7 +4,11 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 
-import { analyzeSvg, processAnalysis } from "../dist/headless.js";
+import {
+  analyzeSvg,
+  processAnalysis,
+  SvgLimitError,
+} from "../dist/headless.js";
 import { analyzeSvg as analyzeInBrowser } from "../dist/index.js";
 import { countNonManifoldEdges } from "../dist/solids.js";
 
@@ -110,7 +114,10 @@ test("analyzeSvg: maxElements counts every copy a <use> makes", () => {
     defs += `<g id="u${i}">${`<use xlink:href="#u${i - 1}"/>`.repeat(10)}</g>`;
   }
   const bomb = svg(`<defs>${defs}</defs><use xlink:href="#u9"/>`);
-  assert.throws(() => analyzeSvg(bomb, { maxElements: 5000 }), RangeError);
+  assert.throws(() => analyzeSvg(bomb, { maxElements: 5000 }), {
+    name: "SvgLimitError",
+    limit: "maxElements",
+  });
   assert.equal(analyzeSvg(ART.use, { maxElements: 20 }).layers.length, 2);
 });
 
@@ -128,4 +135,50 @@ test("countNonManifoldEdges: open, closed and miswound meshes", () => {
   assert.equal(count(closed), 0);
   assert.equal(count(closed.slice(3)), 3);
   assert.ok(count([0, 1, 2, ...closed.slice(3)]) > 0);
+});
+
+test("analyzeSvg: maxPoints counts flattened outlines", () => {
+  const circle = svg(`<circle cx="50" cy="50" r="20" fill="#ff0000"/>`);
+  assert.throws(() => analyzeSvg(circle, { maxPoints: 20 }), {
+    name: "SvgLimitError",
+    limit: "maxPoints",
+    max: 20,
+  });
+  assert.equal(analyzeSvg(circle, { maxPoints: 200 }).layers.length, 1);
+});
+
+test("analyzeSvg: maxOverlaps stops tangled paths and deep stacks early", () => {
+  // Enough to take many seconds each without the limit.
+  const spot = (i, k) => ((i * k) % 997) / 10;
+  const tangle = Array.from(
+    { length: 4000 },
+    (_, i) => `${spot(i, 367)} ${spot(i, 541)}`,
+  ).join("L");
+  const stack = Array.from(
+    { length: 600 },
+    (_, i) =>
+      `<circle cx="50" cy="50" r="40" fill="#${i % 2 ? "f00" : "00f"}"/>`,
+  ).join("");
+  for (const body of [`<path d="M${tangle}z"/>`, stack]) {
+    const started = performance.now();
+    assert.throws(
+      () => analyzeSvg(svg(body), { maxOverlaps: 1_250_000 }),
+      (error) =>
+        error instanceof SvgLimitError && error.limit === "maxOverlaps",
+    );
+    assert.ok(performance.now() - started < 5000);
+  }
+});
+
+test("analyzeSvg: ordinary art is well inside the limits", async () => {
+  const hunt = await readFile(
+    new URL("./fixtures/hunt-stained-glass.svg", import.meta.url),
+    "utf8",
+  );
+  const limits = {
+    maxElements: 5000,
+    maxPoints: 50_000,
+    maxOverlaps: 1_250_000,
+  };
+  assert.deepEqual(analyzeSvg(hunt, limits).colors, analyzeSvg(hunt).colors);
 });

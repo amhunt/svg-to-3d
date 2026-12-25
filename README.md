@@ -69,7 +69,15 @@ const svgText = await readFile("sailboat.svg", "utf8");
 await writeFile("sailboat.3mf", Buffer.from(await blob.arrayBuffer()));
 ```
 
-If the files come from strangers, pass `analyzeSvg(svgText, { maxElements: 5000 })`. A tiny SVG can use nested `<use>` elements to ask for millions of shapes.
+If the files come from strangers, set some limits. A small SVG can take minutes to convert, so its size doesn't tell you much. `analyzeSvg` throws an `SvgLimitError` when a file is over one:
+
+```ts
+const analysis = analyzeSvg(svgText, {
+  maxElements: 5_000, // counting every copy a <use> makes
+  maxPoints: 50_000, // in the outlines, with curves flattened
+  maxOverlaps: 1_250_000, // edges and shapes on top of each other
+});
+```
 
 Every color is 2 mm thick by default. You can set the thickness and chamfers for each one:
 

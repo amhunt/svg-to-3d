@@ -1,6 +1,7 @@
 export {
   analyzeSvg,
   processAnalysis,
+  SvgLimitError,
   DEFAULT_PART_OPTIONS,
 } from "./svgProcessor.js";
 export type {
@@ -13,6 +14,7 @@ export type {
   SvgDom,
   SvgDocumentInfo,
   SvgLayer,
+  SvgLimits,
 } from "./svgProcessor.js";
 
 export { exportObjectsToThreeMf, exportToThreeMf } from "./threeMfExporter.js";
