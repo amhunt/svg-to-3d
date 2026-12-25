@@ -54,18 +54,22 @@ const meshes = processAnalysis(analysis, scale, new Map());
 const blob = await exportToThreeMf(meshes, "parts", { name: "sailboat" });
 ```
 
-In a browser, `svgText` can come from a file input or a `fetch`, and you can download `blob` like any other file. Node doesn't have a `DOMParser`, so run `npm install @happy-dom/global-registrator` and register it first. Save the script as `.mjs`, so `import` and `await` work:
+In a browser, `svgText` can come from a file input or a `fetch`, and you can download `blob` like any other file. Node and Cloudflare Workers don't have a `DOMParser`, so import from `svg-to-3d/headless` there. It has everything the main entry does, with a parser built in. Save the script as `.mjs`, so `import` and `await` work:
 
 ```ts
 import { readFile, writeFile } from "node:fs/promises";
-import { GlobalRegistrator } from "@happy-dom/global-registrator";
-
-GlobalRegistrator.register();
+import {
+  analyzeSvg,
+  processAnalysis,
+  exportToThreeMf,
+} from "svg-to-3d/headless";
 
 const svgText = await readFile("sailboat.svg", "utf8");
 // ...the code above
 await writeFile("sailboat.3mf", Buffer.from(await blob.arrayBuffer()));
 ```
+
+If the files come from strangers, pass `analyzeSvg(svgText, { maxElements: 5000 })`. A tiny SVG can use nested `<use>` elements to ask for millions of shapes.
 
 Every color is 2 mm thick by default. You can set the thickness and chamfers for each one:
 

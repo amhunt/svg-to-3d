@@ -453,15 +453,73 @@ function firstStop(
   return null;
 }
 
-function prepareSvg(svgText: string): Prepared {
-  const doc = new DOMParser().parseFromString(svgText, "image/svg+xml");
+/** The parts of a browser that `analyzeSvg` needs. */
+export type SvgDom = {
+  DOMParser: typeof DOMParser;
+  XMLSerializer: typeof XMLSerializer;
+};
+
+export type AnalyzeOptions = {
+  /** What to parse with, when there's no global `DOMParser`. */
+  dom?: SvgDom;
+  /**
+   * Throw if the SVG would draw more elements than this, counting each copy
+   * a `<use>` makes. A few hundred bytes of nested ones can ask for millions.
+   */
+  maxElements?: number;
+};
+
+const BROKEN = "That file isn't an SVG, or the XML inside it is broken";
+
+/** How many elements the loader will visit, with every `<use>` followed. */
+function countDrawn(root: Element): number {
+  const byId = new Map<string, Element>();
+  for (const el of Array.from(root.getElementsByTagName("*"))) {
+    const id = el.getAttribute("id");
+    if (id && !byId.has(id)) byId.set(id, el);
+  }
+  const counts = new Map<Element, number>();
+  const open = new Set<Element>();
+  const count = (el: Element): number => {
+    const known = counts.get(el);
+    if (known !== undefined) return known;
+    if (open.has(el)) {
+      throw new Error("A <use> in that SVG contains itself");
+    }
+    open.add(el);
+    let total = 1;
+    const name = localName(el);
+    if (name === "use") {
+      const href = el.getAttributeNS(XLINK, "href") ?? "";
+      const target = byId.get(href.slice(1));
+      if (target) total += count(target);
+    }
+    if (name !== "defs") {
+      for (const child of Array.from(el.children)) total += count(child);
+    }
+    open.delete(el);
+    counts.set(el, total);
+    return total;
+  };
+  return count(root);
+}
+
+function prepareSvg(svgText: string, options: AnalyzeOptions): Prepared {
+  const dom = options.dom ?? { DOMParser, XMLSerializer };
+  let doc: Document;
+  try {
+    doc = new dom.DOMParser().parseFromString(svgText, "image/svg+xml");
+  } catch (cause) {
+    // A browser reports broken XML in the document, other parsers throw.
+    throw new Error(BROKEN, { cause });
+  }
   const root = doc.documentElement;
   if (
     !root ||
     localName(root) !== "svg" ||
     doc.getElementsByTagName("parsererror").length > 0
   ) {
-    throw new Error("That file isn't an SVG, or the XML inside it is broken");
+    throw new Error(BROKEN);
   }
 
   const skipped: SkippedContent = {
@@ -558,7 +616,14 @@ function prepareSvg(svgText: string): Prepared {
     defs.appendChild(el);
   }
 
-  const text = new XMLSerializer().serializeToString(doc);
+  const drawn = countDrawn(root);
+  if (drawn > (options.maxElements ?? Infinity)) {
+    throw new RangeError(
+      `That SVG draws ${drawn} elements, more than the limit of ${options.maxElements}`,
+    );
+  }
+
+  const text = new dom.XMLSerializer().serializeToString(doc);
   return { text, skipped, document: info, gradientStops };
 }
 
@@ -649,6 +714,25 @@ function shapesOf(path: ShapePath, evenOdd: boolean): Shape[] {
   });
 }
 
+/** Run three's loader, which only looks for a global `DOMParser`. */
+function loadSvg(text: string, dom?: SvgDom) {
+  const loader = new SVGLoader();
+  if (!dom) return loader.parse(text);
+  // Nothing else can run before this is put back, since parsing is synchronous.
+  const before = Object.getOwnPropertyDescriptor(globalThis, "DOMParser");
+  Object.defineProperty(globalThis, "DOMParser", {
+    configurable: true,
+    writable: true,
+    value: dom.DOMParser,
+  });
+  try {
+    return loader.parse(text);
+  } finally {
+    if (before) Object.defineProperty(globalThis, "DOMParser", before);
+    else Reflect.deleteProperty(globalThis, "DOMParser");
+  }
+}
+
 type PathStyle = {
   fill?: string;
   fillRule?: string;
@@ -664,10 +748,12 @@ type PathStyle = {
  * it can run on its own to list the colors.
  * Throws when the text isn't an SVG at all.
  */
-export function analyzeSvg(svgText: string): SvgAnalysis {
-  const prepared = prepareSvg(svgText);
-  const loader = new SVGLoader();
-  const data = loader.parse(prepared.text);
+export function analyzeSvg(
+  svgText: string,
+  options: AnalyzeOptions = {},
+): SvgAnalysis {
+  const prepared = prepareSvg(svgText, options);
+  const data = loadSvg(prepared.text, options.dom);
   const { skipped } = prepared;
 
   const shapesByColor = new Map<string, Shape[]>();

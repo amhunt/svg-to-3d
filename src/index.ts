@@ -4,11 +4,13 @@ export {
   DEFAULT_PART_OPTIONS,
 } from "./svgProcessor.js";
 export type {
+  AnalyzeOptions,
   ColorMesh,
   PartOptions,
   ProcessOptions,
   SkippedContent,
   SvgAnalysis,
+  SvgDom,
   SvgDocumentInfo,
   SvgLayer,
 } from "./svgProcessor.js";
