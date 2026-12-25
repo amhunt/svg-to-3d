@@ -1,16 +1,20 @@
 export {
   analyzeSvg,
   processAnalysis,
+  SvgLimitError,
   DEFAULT_PART_OPTIONS,
 } from "./svgProcessor.js";
 export type {
+  AnalyzeOptions,
   ColorMesh,
   PartOptions,
   ProcessOptions,
   SkippedContent,
   SvgAnalysis,
+  SvgDom,
   SvgDocumentInfo,
   SvgLayer,
+  SvgLimits,
 } from "./svgProcessor.js";
 
 export { exportObjectsToThreeMf, exportToThreeMf } from "./threeMfExporter.js";
