@@ -751,6 +751,24 @@ export function dissolveInternalWalls(triangles: Uint32Array): Uint32Array {
   return new Uint32Array(kept);
 }
 
+/** Whether any edge belongs to just one triangle. */
+function hasBorder(triangles: Uint32Array): boolean {
+  let n = 0;
+  for (const v of triangles) if (v >= n) n = v + 1;
+  // Each edge as one number, true once a second triangle has it.
+  const shared = new Map<number, boolean>();
+  for (let i = 0; i < triangles.length; i += 3) {
+    for (let j = 0; j < 3; j++) {
+      const a = triangles[i + j];
+      const b = triangles[i + ((j + 1) % 3)];
+      const key = a < b ? a * n + b : b * n + a;
+      shared.set(key, shared.has(key));
+    }
+  }
+  for (const twice of shared.values()) if (!twice) return true;
+  return false;
+}
+
 /**
  * Repair T-junctions. Where two regions meet, one side's boundary edge can
  * span several vertices that belong to the other side's rings — the cap has
@@ -764,6 +782,9 @@ export function repairTJunctions(
   vertices: Float32Array,
   triangles: Uint32Array,
 ): Uint32Array {
+  // Most meshes have nothing to repair, and the map below is big.
+  if (!hasBorder(triangles)) return triangles;
+
   let tris: number[] = Array.from(triangles);
 
   for (let pass = 0; pass < 12; pass++) {
@@ -871,18 +892,21 @@ export function repairTJunctions(
  * make a slicer ask to repair the file.
  */
 export function countNonManifoldEdges(triangles: Uint32Array): number {
-  const forward = new Map<string, number>();
+  let n = 0;
+  for (const v of triangles) if (v >= n) n = v + 1;
+  // Edge a→b as one number. String keys took a fifth of a whole conversion.
+  const forward = new Map<number, number>();
   for (let i = 0; i < triangles.length; i += 3) {
-    const v = [triangles[i], triangles[i + 1], triangles[i + 2]];
     for (let j = 0; j < 3; j++) {
-      const key = `${v[j]}_${v[(j + 1) % 3]}`;
+      const key = triangles[i + j] * n + triangles[i + ((j + 1) % 3)];
       forward.set(key, (forward.get(key) ?? 0) + 1);
     }
   }
   let bad = 0;
-  for (const [key, count] of Array.from(forward)) {
-    const [a, b] = key.split("_").map(Number);
-    const reverse = forward.get(`${b}_${a}`);
+  for (const [key, count] of forward) {
+    const b = key % n;
+    const a = (key - b) / n;
+    const reverse = forward.get(b * n + a);
     if (reverse === undefined) {
       bad++; // one-way edge: a border, or a face wound the wrong way
       continue;

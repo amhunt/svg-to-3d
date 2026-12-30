@@ -31,6 +31,10 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./headless": {
+      "types": "./dist/headless.d.ts",
+      "default": "./dist/headless.js"
+    },
     "./stained-glass": {
       "types": "./dist/stainedGlass/index.d.ts",
       "default": "./dist/stainedGlass/index.js"
@@ -56,10 +60,11 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "npm run build && node --import ./test/setup.js --test test/*.test.js && node --test test/stainedGlass.test.js test/puzzle.test.js",
+    "test": "npm run build && node --import ./test/setup.js --test test/*.test.js && node --test test/stainedGlass.test.js test/puzzle.test.js test/headless.test.js",
     "prepack": "npm run build"
   },
   "dependencies": {
+    "@xmldom/xmldom": "^0.9.12",
     "clipper2-ts": "2.0.1-19",
     "earcut": "^3.0.2",
     "jszip": "^3.10.1"
