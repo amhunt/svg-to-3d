@@ -126,6 +126,8 @@ To decide if a design is worth keeping, check `glass.stats.leadFraction`. The ha
 | `letterSpacing` | `leadWidth`                     | mm between letters                                                |
 | `minFeature`    | 0.8                             | mm, the narrowest glass to print                                  |
 
+These defaults are exported as `DEFAULT_STAINED_GLASS_OPTIONS`, along with the ones for `buildStainedGlass` below.
+
 If you leave out `height`, an oval is 0.7 × its width and an arch is 0.8 × (or 1.25 × with no text). A rectangle with no text is a third as tall as it is wide. A round panel always uses its width.
 
 ### `buildStainedGlass`
