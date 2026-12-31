@@ -537,7 +537,18 @@ test("the tray style: one piece per letter, in watertight wells with posts", () 
   for (const colorMode of ["face", "solid"]) {
     const t = buildPuzzle(l, { colorMode, colors: { tray: "#2e9e6b" } });
     const wells = partOf(t, "Tray", "Wells");
-    assert.equal(wells.slot, 3, "the tray's own color gets its own slot");
+    // Solid letters leave nothing in the wood color, so it takes no slot
+    const slots = colorMode === "face" ? 3 : 2;
+    assert.equal(wells.slot, slots, "the tray's own color gets its own slot");
+    assert.deepEqual(
+      t.meshes.map((m) => m.color),
+      t.objects
+        .flatMap((o) => o.parts)
+        .sort((a, b) => a.slot - b.slot)
+        .map((part) => part.mesh.color)
+        .filter((color, i, all) => all.indexOf(color) === i),
+      "the preview's meshes come in slot order",
+    );
     assert.deepEqual(
       heights(wells.mesh).map((h) => +h.toFixed(4)),
       [1.6, 5.6],
