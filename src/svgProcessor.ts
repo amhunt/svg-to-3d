@@ -34,6 +34,7 @@ import {
   uniteAll,
   type Region,
 } from "./shared/clip.js";
+import { applyStylesheets } from "./shared/css.js";
 import { cleanPolys } from "./shared/parts.js";
 
 export { DEFAULT_PART_OPTIONS };
@@ -336,7 +337,9 @@ function documentInfo(root: Element): SvgDocumentInfo {
   const w = parseLength(root.getAttribute("width"));
   const h = parseLength(root.getAttribute("height"));
   let physicalSize: SvgDocumentInfo["physicalSize"] = null;
-  if (w && h && MM_PER_UNIT[w.unit] && MM_PER_UNIT[h.unit]) {
+  // `width="0mm"` or a negative one parses, but isn't a size.
+  const inMm = w && h && MM_PER_UNIT[w.unit] && MM_PER_UNIT[h.unit];
+  if (inMm && w.value > 0 && h.value > 0) {
     physicalSize = {
       width: w.value * MM_PER_UNIT[w.unit],
       height: h.value * MM_PER_UNIT[h.unit],
@@ -464,6 +467,8 @@ export type SvgLimits = {
   /**
    * Throw if the SVG would draw more elements than this, counting each copy
    * a `<use>` makes. A few hundred bytes of nested ones can ask for millions.
+   * Also throws if its stylesheets take more than 100 checks per element of
+   * this to apply.
    */
   maxElements?: number;
   /** Throw if the outlines have more points than this, curves flattened. */
@@ -488,7 +493,7 @@ export class SvgLimitError extends RangeError {
 
   constructor(limit: keyof SvgLimits, max: number) {
     const what = {
-      maxElements: `draws more than ${max} elements`,
+      maxElements: `draws more than ${max} elements, or has too many style rules for that many`,
       maxPoints: `has more than ${max} points in its outlines`,
       maxOverlaps: "has too many overlapping edges or shapes",
     }[limit];
@@ -498,6 +503,9 @@ export class SvgLimitError extends RangeError {
     this.max = max;
   }
 }
+
+/** Selector checks allowed for each element of `maxElements`. */
+const STYLE_CHECKS = 100;
 
 const BROKEN = "That file isn't an SVG, or the XML inside it is broken";
 
@@ -564,6 +572,17 @@ function prepareSvg(svgText: string, options: AnalyzeOptions): Prepared {
     translucent: [],
   };
   const info = documentInfo(root);
+  const { maxElements = Infinity } = options;
+
+  let checks = 0;
+  applyStylesheets(
+    [root, ...Array.from(root.getElementsByTagName("*"))],
+    () => {
+      if (++checks > maxElements * STYLE_CHECKS) {
+        throw new SvgLimitError("maxElements", maxElements);
+      }
+    },
+  );
 
   const all = Array.from(root.getElementsByTagName("*"));
   const byId = new Map<string, Element>();
@@ -646,7 +665,6 @@ function prepareSvg(svgText: string, options: AnalyzeOptions): Prepared {
     defs.appendChild(el);
   }
 
-  const { maxElements = Infinity } = options;
   if (countDrawn(root) > maxElements) {
     throw new SvgLimitError("maxElements", maxElements);
   }
@@ -1014,7 +1032,7 @@ const toPolys = (region: Region): CleanPoly[] => {
 function flattenLayers(
   layers: SvgLayer[],
   placement: Placement,
-): Map<string, CleanPoly[]> {
+): Map<string, Region> {
   const runs: SvgLayer[] = [];
   for (const layer of layers) {
     const last = runs[runs.length - 1];
@@ -1044,7 +1062,45 @@ function flattenLayers(
   return new Map(
     Array.from(visibleByColor, ([color, regions]) => [
       color,
-      toPolys(regions.length > 1 ? uniteAll(regions) : regions[0]),
+      regions.length > 1 ? uniteAll(regions) : regions[0],
+    ]),
+  );
+}
+
+/** Measured from a point on the art, so a drawing far from its origin keeps its precision. */
+const placementOf = (analysis: SvgAnalysis, scale: number): Placement => ({
+  scale,
+  origin: firstPoint(analysis.shapesByColor) ?? { x: 0, y: 0 },
+});
+
+/** What can be seen of each color, in mm at `scale`. */
+export const visibleRegions = (
+  analysis: SvgAnalysis,
+  scale: number,
+): Map<string, Region> =>
+  flattenLayers(analysis.layers, placementOf(analysis, scale));
+
+const artPoints = (analysis: SvgAnalysis): Vec2[] =>
+  analysis.layers
+    .flatMap(({ shapes }) => shapes.flatMap(ringsOf).flat())
+    .filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y));
+
+/** How wide the filled shapes are together, in SVG units. */
+export function artWidth(analysis: SvgAnalysis): number {
+  const { minX, maxX } = bboxOf(artPoints(analysis));
+  return maxX - minX;
+}
+
+/** How much of each color can be seen, only good for comparing with each other. */
+export function visibleAreas(analysis: SvgAnalysis): Map<string, number> {
+  const { minX, maxX, minY, maxY } = bboxOf(artPoints(analysis));
+  // Tiny units would round away on Clipper's grid
+  const scale = RESOLVE_SIZE / Math.max(maxX - minX, maxY - minY);
+  if (!(scale > 0) || !Number.isFinite(scale)) return new Map();
+  return new Map(
+    Array.from(visibleRegions(analysis, scale), ([color, region]) => [
+      color,
+      areaOf(region),
     ]),
   );
 }
@@ -1074,17 +1130,15 @@ export function processAnalysis(
   options: ProcessOptions = {},
 ): ColorMesh[] {
   const flatten = options.flatten ?? true;
-  // Measured from a point on the art, so a drawing far from its origin keeps
-  // its precision. Everything is centered on the plate at the end.
-  const origin = firstPoint(analysis.shapesByColor) ?? { x: 0, y: 0 };
-  const placement = { scale, origin };
+  const placement = placementOf(analysis, scale);
 
   // 1. Every color's footprint as clean polygons.
   const polysByColor = new Map<string, CleanPoly[]>();
   if (flatten && analysis.layers) {
     const flat = flattenLayers(analysis.layers, placement);
     for (const color of Array.from(analysis.shapesByColor.keys())) {
-      polysByColor.set(color, flat.get(color) ?? []);
+      const region = flat.get(color);
+      polysByColor.set(color, region ? toPolys(region) : []);
     }
   } else {
     for (const [color, shapes] of Array.from(analysis.shapesByColor)) {
