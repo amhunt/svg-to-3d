@@ -78,10 +78,15 @@ jobs:
             const root = await import("svg-to-3d");
             const glass = await import("svg-to-3d/stained-glass");
             const prompt = await import("svg-to-3d/stained-glass/prompt");
+            const headless = await import("svg-to-3d/headless");
             const puzzle = await import("svg-to-3d/puzzle");
             for (const [entry, name] of [
               [root, "processAnalysis"],
               [root, "buildStainedGlass"],
+              [root, "mergeColors"],
+              [root, "findThinParts"],
+              [headless, "analyzeSvg"],
+              [headless, "describeSkipped"],
               [glass, "layoutStainedGlass"],
               [glass, "exportToThreeMf"],
               [glass, "parseDesign"],
