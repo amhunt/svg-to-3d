@@ -29,7 +29,8 @@ This package does all of those steps:
 - **Overlaps are cut the way they're drawn.** In the picture above, the sails leave a sail-shaped hole in the sky, so no two parts take up the same space.
 - **Every color gets a filament slot.** The first color is on slot 1, the second is on slot 2, and so on. Bambu Studio and OrcaSlicer both read these, and you don't need a template project.
 - **You can check the meshes in code.** Each one has a `nonManifoldEdges` count, which is `0` when the solid is closed.
-- **You can see what was left out.** Strokes, text and images can't be extruded as they are, so they're counted in `analysis.skipped` and you can warn people about them.
+- **You can see what was left out.** Strokes, text and images can't be extruded as they are, so they're counted in `analysis.skipped`, and `describeSkipped` puts that into words.
+- **You can check it before you print.** It finds parts too thin for your nozzle, tells you if the model fits your print bed, and can [bring a drawing down to the filaments you have](#check-it-before-you-print).
 
 ## Install
 
@@ -42,13 +43,18 @@ npm install svg-to-3d three
 ## Convert an SVG
 
 ```ts
-import { analyzeSvg, processAnalysis, exportToThreeMf } from "svg-to-3d";
+import {
+  analyzeSvg,
+  scaleForWidth,
+  processAnalysis,
+  exportToThreeMf,
+} from "svg-to-3d";
 
 const analysis = analyzeSvg(svgText);
 
-// mm per SVG unit. This is null if the file has no physical size, so pick one
-// (at 0.2, a drawing that's 400 units wide prints 80 mm wide)
-const scale = analysis.document.mmPerUnit ?? 0.2;
+// mm per SVG unit. This is null if the file has no physical size, so pick a
+// width. This makes the drawing 80 mm wide
+const scale = analysis.document.mmPerUnit ?? scaleForWidth(analysis, 80);
 
 const meshes = processAnalysis(analysis, scale, new Map());
 const blob = await exportToThreeMf(meshes, "parts", { name: "sailboat" });
@@ -60,6 +66,7 @@ In a browser, `svgText` can come from a file input or a `fetch`, and you can dow
 import { readFile, writeFile } from "node:fs/promises";
 import {
   analyzeSvg,
+  scaleForWidth,
   processAnalysis,
   exportToThreeMf,
 } from "svg-to-3d/headless";
@@ -97,6 +104,37 @@ A few things that are helpful to know:
 - `"parts"` keeps the colors together as one object. `"objects"` lays them out in a row instead, so you can print them separately and glue them together.
 - Each mesh is `{ color, vertices, triangles, nonManifoldEdges, bevelFallbacks }`. The vertices are in mm with Y up, so they'll work in three.js as they are.
 - Chamfers skip any edge that touches a color of the same thickness, so those stay flush. If a chamfer doesn't fit, that shape gets a square edge and is counted in `bevelFallbacks`.
+- Colors can come from attributes, `style` or a `<style>` block, including CSS variables. Rules inside `@media` are ignored.
+
+### Check it before you print
+
+```ts
+import {
+  countFilamentChanges,
+  describeSkipped,
+  findThinParts,
+  fitsPlate,
+  mergeColors,
+} from "svg-to-3d";
+
+// What was left out, like { code: "text", message: "1 piece of text was left out. …" }
+const warnings = describeSkipped(analysis.skipped);
+
+// Down to 4 colors. Use `fewer` in place of `analysis` from here on
+const { analysis: fewer, merges } = mergeColors(analysis, { maxColors: 4 });
+
+// The colors with parts narrower than the nozzle, which the slicer would skip
+const thin = findThinParts(fewer, scale, { nozzle: 0.4 });
+
+const meshes = processAnalysis(fewer, scale, new Map());
+const fits = fitsPlate(meshes, { width: 256, depth: 256, height: 256 });
+const changes = countFilamentChanges(meshes, { layerHeight: 0.2 });
+```
+
+- `mergeColors` merges colors that look nearly the same, even if you leave out `maxColors`. If there are still too many, the color that covers the least joins the one closest to it. `merges` lists what changed.
+- `fitsPlate` tries the model turned a quarter too, and keeps 2 mm clear on every side. Set a bigger `margin` to leave room for a purge tower. It checks the meshes where they are, so it's for one object (`"parts"`), not colors laid out in a row.
+- `countFilamentChanges` is an estimate. Colors next to each other need a change on every layer, so 2 colors that are 2 mm thick need 10. Your slicer might order them differently.
+- `measureModel(meshes)` gives you the finished `{ width, depth, height }` in mm.
 
 ## Stained glass signs
 
