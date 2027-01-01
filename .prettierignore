@@ -1,4 +1,5 @@
 dist/
 package-lock.json
+.github/hunt-any-baseline.json
 # Somebody's artwork, kept byte for byte
 test/fixtures/

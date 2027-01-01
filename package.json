@@ -57,6 +57,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
+    "anyhunt": "hunt-any check -p tsconfig.build.json --baseline .github/hunt-any-baseline.json --limit 3",
+    "anyhunt:baseline": "hunt-any scan -p tsconfig.build.json --json .github/hunt-any-baseline.json --limit 0",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -80,6 +82,7 @@
     "@types/three": "^0.185.0",
     "eslint": "^10.15.0",
     "globals": "^17.14.0",
+    "hunt-any": "0.3.0-beta.0",
     "opentype.js": "^2.0.0",
     "prettier": "^3.10.1",
     "three": "^0.185.1",
