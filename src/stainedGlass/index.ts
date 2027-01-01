@@ -1,4 +1,8 @@
-export { layoutStainedGlass, DEFAULT_STAINED_GLASS_PALETTE } from "./layout.js";
+export {
+  layoutStainedGlass,
+  DEFAULT_STAINED_GLASS_OPTIONS,
+  DEFAULT_STAINED_GLASS_PALETTE,
+} from "./layout.js";
 export type {
   Box,
   FontLike,

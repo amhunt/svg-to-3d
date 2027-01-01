@@ -1,4 +1,4 @@
-export { layoutPuzzle } from "./layout.js";
+export { layoutPuzzle, DEFAULT_PUZZLE_OPTIONS } from "./layout.js";
 export type {
   PuzzleLayout,
   PuzzleLayoutOptions,

@@ -22,7 +22,7 @@ import {
 import { pathData, regionPart } from "../shared/parts.js";
 import type { ExportObject } from "../threeMfExporter.js";
 import type { PuzzleWarning } from "./letters.js";
-import type { PuzzleLayout } from "./layout.js";
+import { DEFAULT_PUZZLE_OPTIONS, type PuzzleLayout } from "./layout.js";
 
 export type PuzzleColorMode = "face" | "solid";
 
@@ -50,7 +50,10 @@ export type PuzzleOptions = {
 export type Puzzle = {
   /** "Puzzle" and, with a tray, "Tray", laid out side by side, for `exportObjectsToThreeMf`. */
   objects: ExportObject[];
-  /** The same meshes one per color, placed as they print, for a preview. */
+  /**
+   * The same meshes one per color, placed as they print, for a preview. They
+   * come in the order of their filament slots, so the first is on slot 1.
+   */
   meshes: ColorMesh[];
   /** The pieces and the tray from above, mm. */
   svg: string;
@@ -184,8 +187,9 @@ export function buildPuzzle(
   o: PuzzleOptions = {},
 ): Puzzle {
   const jigsaw = layout.style === "jigsaw";
-  const range = jigsaw ? [3, 6, 4] : [8, 14, 10];
-  const thickness = o.thickness ?? range[2];
+  const range = jigsaw ? [3, 6] : [8, 14];
+  const thickness =
+    o.thickness ?? DEFAULT_PUZZLE_OPTIONS.thickness[layout.style];
   if (
     !Number.isFinite(thickness) ||
     thickness < range[0] ||
@@ -195,14 +199,14 @@ export function buildPuzzle(
       `thickness must be from ${range[0]} to ${range[1]} mm for the ${layout.style} style`,
     );
   }
-  const colorMode = o.colorMode ?? "face";
+  const colorMode = o.colorMode ?? DEFAULT_PUZZLE_OPTIONS.colorMode;
   if (colorMode !== "face" && colorMode !== "solid") {
     throw new RangeError('colorMode must be "face" or "solid"');
   }
   const board = normalizeHex(o.colors?.board ?? DEFAULT_PUZZLE_COLORS.board);
   const ink = normalizeHex(o.colors?.letters ?? DEFAULT_PUZZLE_COLORS.letters);
   const trayColor = normalizeHex(o.colors?.tray ?? board);
-  const withTray = o.tray ?? true;
+  const withTray = o.tray ?? DEFAULT_PUZZLE_OPTIONS.tray;
   const { width: W, height: H } = layout.size;
 
   // Pieces: all footprints at once (each polygon is meshed on its own)
@@ -274,13 +278,13 @@ export function buildPuzzle(
     );
   }
 
-  // Filament slots: one per color
+  // Filament slots: one per color, the wood's first if anything is made of it
   const slots = new Map<string, number>();
   const slot = (c: string) => {
     if (!slots.has(c)) slots.set(c, slots.size + 1);
     return slots.get(c)!;
   };
-  slot(board);
+  if ([...pieceParts, ...trayParts].some((m) => m.color === board)) slot(board);
   const objects: ExportObject[] = [
     {
       name: "Puzzle",
@@ -341,7 +345,7 @@ export function buildPuzzle(
       byColor.set(m.color, list);
     }
   }
-  const meshes = [...byColor.values()].map((list) => mergeMeshes(list));
+  const meshes = [...slots.keys()].map((c) => mergeMeshes(byColor.get(c)!));
 
   // The drawing: tray, then pieces as cut, lettering on top
   const pad = floor.length ? (jigsaw ? TRAY_GROWTH + TRAY_RIM : 0) : 0;

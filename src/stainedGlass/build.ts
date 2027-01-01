@@ -28,7 +28,12 @@ import { closestPair } from "../shared/rings.js";
 import { pathData, regionPart } from "../shared/parts.js";
 import { parseDesign, type DesignRegion } from "./design.js";
 import { letterJoins } from "./joins.js";
-import type { Box, StainedGlassLayout, StainedGlassWarning } from "./layout.js";
+import {
+  DEFAULT_STAINED_GLASS_OPTIONS,
+  type Box,
+  type StainedGlassLayout,
+  type StainedGlassWarning,
+} from "./layout.js";
 
 /**
  * How the panel hangs or stands:
@@ -170,10 +175,14 @@ export function buildStainedGlass(
   designSvg: string,
   options: StainedGlassOptions = {},
 ): StainedGlass {
-  const thickness = height(options.thickness, 1.6, "thickness");
+  const thickness = height(
+    options.thickness,
+    DEFAULT_STAINED_GLASS_OPTIONS.thickness,
+    "thickness",
+  );
   const letterHeight = height(options.letterHeight, thickness, "letterHeight");
   const leadHeight = height(options.leadHeight, thickness, "leadHeight");
-  const mount = options.mount ?? "none";
+  const mount = options.mount ?? DEFAULT_STAINED_GLASS_OPTIONS.mount;
   if (!MOUNTS.includes(mount)) {
     throw new RangeError(`mount must be one of ${MOUNTS.join(", ")}`);
   }

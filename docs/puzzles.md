@@ -61,6 +61,10 @@ Every cut is checked for thin or loose pieces. If one fails, it tries another cu
 | `colorMode` | `"face"`                      | `"face"` colors the top 0.6 mm. `"solid"` runs the color all the way through, which means a filament change on every layer |
 | `colors`    | Tan with red letters          | `{ board, letters, tray }` as `#rrggbb`. The tray matches the board unless you set it                                      |
 
+The defaults for both are exported as `DEFAULT_PUZZLE_OPTIONS`, and the colors as `DEFAULT_PUZZLE_COLORS`.
+
+`puzzle.meshes` is in filament order, so the first mesh is on slot 1. Wood comes first when there is any. With `"solid"` letters in a tray of another color, nothing is made of wood, so the letters are on slot 1.
+
 ## Exporting your own objects
 
 `exportObjectsToThreeMf` isn't only for puzzles. It takes a list of named objects, and you choose the filament slot for each part. Here, `badge` and `clip` are meshes from `processAnalysis`:

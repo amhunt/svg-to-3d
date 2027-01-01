@@ -39,6 +39,26 @@ export const DEFAULT_STAINED_GLASS_PALETTE: readonly string[] = [
   "#a7d3f5", // pale blue
 ];
 
+/**
+ * What `layoutStainedGlass` and `buildStainedGlass` use for anything you
+ * don't set, in mm where it's a size. The rest depend on other options:
+ * `letterSpacing` is `leadWidth`, and `letterHeight` and `leadHeight` are
+ * `thickness`.
+ */
+export const DEFAULT_STAINED_GLASS_OPTIONS = {
+  shape: "rect",
+  frameWidth: 3.7,
+  leadWidth: 2.2,
+  shards: 6,
+  colors: 4,
+  margin: 0.57,
+  minFeature: 0.8,
+  thickness: 1.6,
+  mount: "none",
+  joins: true,
+  bridge: true,
+} as const;
+
 export type StainedGlassLayoutOptions = {
   /**
    * One line, or two as a list; blank lines are dropped, so `["A", ""]` is
@@ -253,21 +273,33 @@ const ringBounds = (ring: Vec2[]): [number, number, number, number] => {
 export function layoutStainedGlass(
   options: StainedGlassLayoutOptions,
 ): StainedGlassLayout {
+  const usual = DEFAULT_STAINED_GLASS_OPTIONS;
   const width = positive(options.width, NaN, "width");
-  const frameWidth = positive(options.frameWidth, 3.7, "frameWidth");
-  const leadWidth = positive(options.leadWidth, 2.2, "leadWidth");
-  const minFeature = positive(options.minFeature, 0.8, "minFeature");
-  const margin = positive(options.margin, 0.57, "margin");
+  const frameWidth = positive(
+    options.frameWidth,
+    usual.frameWidth,
+    "frameWidth",
+  );
+  const leadWidth = positive(options.leadWidth, usual.leadWidth, "leadWidth");
+  const minFeature = positive(
+    options.minFeature,
+    usual.minFeature,
+    "minFeature",
+  );
+  const margin = positive(options.margin, usual.margin, "margin");
   const spacing = Math.max(leadWidth, options.letterSpacing ?? leadWidth);
   if (options.shards != null && !Number.isFinite(options.shards)) {
     throw new RangeError("shards must be a number from 1 to 10");
   }
-  const shards = Math.min(10, Math.max(1, Math.round(options.shards ?? 6)));
-  const palette = paletteFor(options.colors ?? 4, options.palette);
+  const shards = Math.min(
+    10,
+    Math.max(1, Math.round(options.shards ?? usual.shards)),
+  );
+  const palette = paletteFor(options.colors ?? usual.colors, options.palette);
   if (frameWidth < leadWidth / 2) {
     throw new RangeError("frameWidth can't be less than half of leadWidth");
   }
-  const shape: PanelShape = options.shape ?? "rect";
+  const shape: PanelShape = options.shape ?? usual.shape;
   if (!PANEL_SHAPES.includes(shape)) {
     throw new RangeError(`shape must be one of ${PANEL_SHAPES.join(", ")}`);
   }

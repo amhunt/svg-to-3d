@@ -41,6 +41,20 @@ export type PuzzleLayoutOptions = {
   pieceSize?: number;
 };
 
+/**
+ * What `layoutPuzzle` and `buildPuzzle` use for anything you don't set, in mm
+ * where it's a size. The colors are in `DEFAULT_PUZZLE_COLORS`.
+ */
+export const DEFAULT_PUZZLE_OPTIONS = {
+  clearance: 0.2,
+  seed: 1,
+  pieceSize: 26,
+  /** One for each style. `buildPuzzle` takes a number. */
+  thickness: { jigsaw: 4, tray: 10 },
+  tray: true,
+  colorMode: "face",
+} as const;
+
 export type PuzzleLayout = {
   style: PuzzleStyle;
   text: string;
@@ -139,17 +153,23 @@ export function setPuzzleText(o: PuzzleLayoutOptions) {
   }
   const clearance = inRange(
     o.clearance,
-    0.2,
+    DEFAULT_PUZZLE_OPTIONS.clearance,
     0.1,
     0.5,
     "clearance must be from 0.1 to 0.5 mm",
   );
   const seed = Math.floor(
-    inRange(o.seed, 1, -Infinity, Infinity, "seed must be a number"),
+    inRange(
+      o.seed,
+      DEFAULT_PUZZLE_OPTIONS.seed,
+      -Infinity,
+      Infinity,
+      "seed must be a number",
+    ),
   );
   const pieceSize = inRange(
     o.pieceSize,
-    26,
+    DEFAULT_PUZZLE_OPTIONS.pieceSize,
     18,
     40,
     "pieceSize must be from 18 to 40 mm",
