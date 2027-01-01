@@ -227,6 +227,8 @@ Run `npm run anyhunt` to check the library for new sources of `any`, including o
 
 To inspect a finding, run `npx hunt-any scan -p tsconfig.build.json`. After a cleanup or an intentional change to the compiler or scan settings, run `npm run anyhunt:baseline` and review the changes to `.github/hunt-any-baseline.json` before committing it.
 
+For changes to compiler options, file selection or project references, refreshing the snapshot alone may not pass the pull request comparison: it scans the base and proposed merge separately and requires matching compiler fingerprints. If the fingerprint changes, make a separately reviewed adjustment to the PR comparison so both revisions are scanned with matching settings while preserving the regression checks.
+
 ## License
 
 [MIT](https://github.com/amhunt/svg-to-3d/blob/main/LICENSE)
