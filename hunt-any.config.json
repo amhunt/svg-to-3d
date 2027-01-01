@@ -1,0 +1,5 @@
+{
+  "references": { "preventDecrease": true },
+  "symbols": { "preventDecrease": true },
+  "origins": { "preventNew": true }
+}

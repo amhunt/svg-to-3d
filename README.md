@@ -223,6 +223,12 @@ Found a bug, or want a feature? Feel free to [open an issue](https://github.com/
 
 You're also welcome to open a PR yourself :) `npm install` and `npm test` are all you need to get started.
 
+Run `npm run anyhunt` to check the library for new sources of `any`, including ones hidden in dependency types. [AnyHunt](https://github.com/amhunt/hunt-any) also checks that coverage stays at least as high for both individual references and distinct symbols. CI checks the saved baseline on pushes to `main` and on pull requests. Pull requests also compare against their base commit, so a fix stays protected immediately.
+
+To inspect a finding, run `npx hunt-any scan -p tsconfig.build.json`. After a cleanup or an intentional change to the compiler or scan settings, run `npm run anyhunt:baseline` and review the changes to `.github/hunt-any-baseline.json` before committing it.
+
+For changes to compiler options, file selection or project references, refreshing the snapshot alone may not pass the pull request comparison: it scans the base and proposed merge separately and requires matching compiler fingerprints. If the fingerprint changes, make a separately reviewed adjustment to the PR comparison so both revisions are scanned with matching settings while preserving the regression checks.
+
 ## License
 
 [MIT](https://github.com/amhunt/svg-to-3d/blob/main/LICENSE)

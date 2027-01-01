@@ -1,0 +1,886 @@
+{
+  "project": "tsconfig.build.json",
+  "projectId": "package:svg-to-3d:tsconfig.build.json",
+  "compilerHash": "b29f8e8629bcfb909cae89710a8b72bf4a99c08b122237b014a5dd8ca6e10164",
+  "suppressed": {
+    "references": 0,
+    "paths": 0,
+    "rules": []
+  },
+  "schemaVersion": 3,
+  "analysisVersion": 3,
+  "typescriptVersion": "5.9.3",
+  "sourceHashes": {
+    "src/solids.ts": "8bfff8693bef313d5f7c7ca7b893bf9f6d39cf377850f4f56d4db39cf3cc8801",
+    "src/shared/clip.ts": "2e9acd07f624d5ba1a26677576642b128eb499de1cbf41b0e8fb1298f14d82dd",
+    "src/shared/css.ts": "8cbcc70b68033076ec858afb1136657c26f41fbdd0d94282de9546d82ac333a9",
+    "src/shared/parts.ts": "a52c413fdca25f173383344284bd1ee5cba365f4b9ccd81bb374149623fec0c2",
+    "src/svgProcessor.ts": "dfcf880e04d3adbf76b3157961d4d531f66af40fbd40f211349e1220fcf1670e",
+    "src/skipped.ts": "c2283591fad3c7405a5d59c98f5f3d5d39dd0f4b033c718b68c7412378c0ec2c",
+    "src/shared/labColor.ts": "d12a5f7d46fdd8545eed18a1ed39a907dfcaa4722e725725d787e55f615b47b2",
+    "src/mergeColors.ts": "8b9caa4e2776aa0f70c9499812c22edf1e0a23b84701eaf04a2611e2e97895aa",
+    "src/printCheck.ts": "bc8f78c2103fa1c697ac1f7cf8b89fe3711e35ac0c4a4d1f51d708dd656ba76e",
+    "src/threeMfExporter.ts": "5d846e3e6aee2cce2363c1cdbe517d29fe28b41e6cb7bcc49165e9266713766d",
+    "src/shared/flatten.ts": "56856c8a33ccf2127623107373c761e00a7d4333c35c6839711a27b19d8ad4e6",
+    "src/shared/rings.ts": "0ba5d5185a112f84fcf45c8fbcdecb7abfc4a3b29a0a6aaa118309be9ce1e7de",
+    "src/shared/text.ts": "d9b0b2d4d99e81f976684c6b51ccb7a95ae60d28b2f9fef595949f3ff12b554c",
+    "src/shared/random.ts": "0349a0df4de20d78ae8190e90c577d6c28f479fac3cf27ba054fb338b54a5510",
+    "src/puzzle/cells.ts": "58a7c53681d7016673dfba19469c86befc9a45f407151623cceb6ec026124f96",
+    "src/puzzle/chains.ts": "152f65805646cfa3f67a2568b14ec34439b54a981a0f1fececa1af8001dd8c00",
+    "src/puzzle/knob.ts": "59c8df5cc3ad84267080927f54ced0f7baba2189021079b897ef82c8b585ecc7",
+    "src/puzzle/jigsaw.ts": "3336fb9b64bac9f65d220b6014446a7382e56e44d78c8cc57d0ae7be779be882",
+    "src/puzzle/letters.ts": "ba907a19acabd7c92bd60c6a48652b8695669b913cb1dd161c2536c3ddcb840e",
+    "src/puzzle/layout.ts": "da59b6bd8714390dd392b3fef5e5d4d505b75fde6ff5383e5bc27461b83452f3",
+    "src/puzzle/build.ts": "4e1cf4b5a0dc120398519191cbcc4f3ba0d47c3f8fb40d8a68be5402066bd96a",
+    "src/puzzle/index.ts": "d5aaec74d6b1ae71bb2d73fc88d8cf64ff84e81147a1446429deb67fb7620358",
+    "src/stainedGlass/prompt.ts": "6dbbbd1d89c8a58f2b1bb5ab901822618850e2cb4e965a5520abe646c282077a",
+    "src/shared/panelShape.ts": "906fde226dd8708c41689f642ce522865a2adb620811e8cb767cc5d5cb86b5dd",
+    "src/stainedGlass/layout.ts": "5a6a0540debd6b7d33d895103bb707954eae1791f0a950e8e2e9ddf9a80da331",
+    "src/stainedGlass/design.ts": "d06f83d98f66426778fa367eaa7d2f4c7d8d7a519b8543563c098886532904d1",
+    "src/stainedGlass/joins.ts": "6f2465aac498dc794ec8801b35fce61938b77644362eac389e36757e5bde2ce1",
+    "src/stainedGlass/build.ts": "9dde9a5c436b9145a5ecba9c1dfd0670c9f2bf5940342b3e55537e54a340af4c",
+    "src/stainedGlass/starter.ts": "5797c1f2dfe4ea97c5d190559f87edca570a27bee799cab17fa140bd53743d92",
+    "src/stainedGlass/index.ts": "a50ecef02c5ca8ae1069abceec1fa467af94d1f1bea67b5aae90d288b68f8593",
+    "src/index.ts": "d7de58be6904f67788944c5ebe0aa9edb2d9979cf93314ee1d2866f90081f258",
+    "src/headless.ts": "fc817d4ae22b5be5876112df5606cf32d923cdb03ecd1c091d0faf461b19c74c"
+  },
+  "settings": {
+    "mode": "focused",
+    "includeTests": false,
+    "ignoreOrigins": [],
+    "maxDepth": 128,
+    "maxEdges": 50000,
+    "signatures": "parameters-and-results",
+    "dependencies": "include-types"
+  },
+  "complete": true,
+  "issues": [],
+  "coverage": {
+    "references": {
+      "clear": 15031,
+      "total": 15058
+    },
+    "symbols": {
+      "clear": 4185,
+      "total": 4197
+    },
+    "unresolvedSymbols": 89
+  },
+  "findings": [
+    {
+      "file": "src/headless.ts",
+      "line": 65,
+      "column": 26,
+      "name": "prototype",
+      "start": 2365,
+      "end": 2374,
+      "symbolId": "node_modules/typescript/lib/lib.es5.d.ts#11195:prototype",
+      "paths": [
+        {
+          "originId": "node_modules/typescript/lib/lib.es5.d.ts#11206",
+          "segments": [
+            "prototype",
+            "any"
+          ],
+          "classification": "direct"
+        }
+      ]
+    },
+    {
+      "file": "src/headless.ts",
+      "line": 66,
+      "column": 10,
+      "name": "defineProperty",
+      "start": 2393,
+      "end": 2407,
+      "symbolId": "node_modules/typescript/lib/lib.es5.d.ts#7121:defineProperty",
+      "paths": [
+        {
+          "originId": "node_modules/typescript/lib/lib.es5.d.ts#7121",
+          "segments": [
+            "defineProperty",
+            "return",
+            "any"
+          ],
+          "classification": "structural"
+        }
+      ]
+    },
+    {
+      "file": "src/headless.ts",
+      "line": 66,
+      "column": 36,
+      "name": "prototype",
+      "start": 2419,
+      "end": 2428,
+      "symbolId": "node_modules/typescript/lib/lib.es5.d.ts#11195:prototype",
+      "paths": [
+        {
+          "originId": "node_modules/typescript/lib/lib.es5.d.ts#11206",
+          "segments": [
+            "prototype",
+            "any"
+          ],
+          "classification": "direct"
+        }
+      ]
+    },
+    {
+      "file": "src/headless.ts",
+      "line": 79,
+      "column": 33,
+      "name": "create",
+      "start": 2702,
+      "end": 2708,
+      "symbolId": "node_modules/typescript/lib/lib.es5.d.ts#6305:create",
+      "paths": [
+        {
+          "originId": "node_modules/typescript/lib/lib.es5.d.ts#6331",
+          "segments": [
+            "create",
+            "return",
+            "any"
+          ],
+          "classification": "structural"
+        }
+      ]
+    },
+    {
+      "file": "src/headless.ts",
+      "line": 92,
+      "column": 21,
+      "name": "Map",
+      "start": 3195,
+      "end": 3198,
+      "symbolId": "node_modules/typescript/lib/lib.es2015.collection.d.ts#2304:Map",
+      "paths": [
+        {
+          "originId": "node_modules/typescript/lib/lib.es2015.iterable.d.ts#5333",
+          "segments": [
+            "Map",
+            "return",
+            "key",
+            "any"
+          ],
+          "classification": "structural"
+        },
+        {
+          "originId": "node_modules/typescript/lib/lib.es2015.iterable.d.ts#5338",
+          "segments": [
+            "Map",
+            "return",
+            "value",
+            "any"
+          ],
+          "classification": "structural"
+        }
+      ]
+    },
+    {
+      "file": "src/headless.ts",
+      "line": 127,
+      "column": 24,
+      "name": "XmlParser",
+      "start": 4191,
+      "end": 4200,
+      "symbolId": "node_modules/@xmldom/xmldom/index.d.ts#67168:DOMParser",
+      "paths": [
+        {
+          "originId": "node_modules/typescript/lib/lib.es2015.core.d.ts#12091",
+          "segments": [
+            "XmlParser",
+            "parameter options",
+            "assign",
+            "return",
+            "any"
+          ],
+          "classification": "structural"
+        },
+        {
+          "originId": "node_modules/@xmldom/xmldom/index.d.ts#71982",
+          "segments": [
+            "XmlParser",
+            "parameter options",
+            "errorHandler",
+            "parameter context",
+            "any"
+          ],
+          "classification": "structural"
+        }
+      ]
+    },
+    {
+      "file": "src/mergeColors.ts",
+      "line": 130,
+      "column": 59,
+      "name": "Map",
+      "start": 4091,
+      "end": 4094,
+      "symbolId": "node_modules/typescript/lib/lib.es2015.collection.d.ts#2304:Map",
+      "paths": [
+        {
+          "originId": "node_modules/typescript/lib/lib.es2015.iterable.d.ts#5333",
+          "segments": [
+            "Map",
+            "return",
+            "key",
+            "any"
+          ],
+          "classification": "structural"
+        },
+        {
+          "originId": "node_modules/typescript/lib/lib.es2015.iterable.d.ts#5338",
+          "segments": [
+            "Map",
+            "return",
+            "value",
+            "any"
+          ],
+          "classification": "structural"
+        }
+      ]
+    },
+    {
+      "file": "src/shared/css.ts",
+      "line": 271,
+      "column": 48,
+      "name": "Map",
+      "start": 9376,
+      "end": 9379,
+      "symbolId": "node_modules/typescript/lib/lib.es2015.collection.d.ts#2304:Map",
+      "paths": [
+        {
+          "originId": "node_modules/typescript/lib/lib.es2015.iterable.d.ts#5333",
+          "segments": [
+            "Map",
+            "return",
+            "key",
+            "any"
+          ],
+          "classification": "structural"
+        },
+        {
+          "originId": "node_modules/typescript/lib/lib.es2015.iterable.d.ts#5338",
+          "segments": [
+            "Map",
+            "return",
+            "value",
+            "any"
+          ],
+          "classification": "structural"
+        }
+      ]
+    },
+    {
+      "file": "src/stainedGlass/layout.ts",
+      "line": 311,
+      "column": 19,
+      "name": "text",
+      "start": 10099,
+      "end": 10103,
+      "symbolId": "src/stainedGlass/layout.ts#1681:text",
+      "paths": [
+        {
+          "originId": "src/stainedGlass/layout.ts#1681",
+          "segments": [
+            "text",
+            "[number]",
+            "any"
+          ],
+          "classification": "structural"
+        }
+      ]
+    },
+    {
+      "file": "src/stainedGlass/prompt.ts",
+      "line": 228,
+      "column": 32,
+      "name": "value",
+      "start": 13272,
+      "end": 13277,
+      "symbolId": "src/stainedGlass/prompt.ts#13196:value",
+      "paths": [
+        {
+          "originId": "src/stainedGlass/prompt.ts#13196",
+          "segments": [
+            "value",
+            "[number]",
+            "any"
+          ],
+          "classification": "structural"
+        }
+      ]
+    },
+    {
+      "file": "src/stainedGlass/prompt.ts",
+      "line": 231,
+      "column": 10,
+      "name": "value",
+      "start": 13374,
+      "end": 13379,
+      "symbolId": "src/stainedGlass/prompt.ts#13196:value",
+      "paths": [
+        {
+          "originId": "src/stainedGlass/prompt.ts#13196",
+          "segments": [
+            "value",
+            "[number]",
+            "any"
+          ],
+          "classification": "structural"
+        }
+      ]
+    },
+    {
+      "file": "src/stainedGlass/prompt.ts",
+      "line": 232,
+      "column": 9,
+      "name": "v",
+      "start": 13402,
+      "end": 13403,
+      "symbolId": "src/stainedGlass/prompt.ts#13385:v",
+      "paths": [
+        {
+          "originId": "src/stainedGlass/prompt.ts#13385",
+          "segments": [
+            "v",
+            "any"
+          ],
+          "classification": "direct"
+        }
+      ]
+    },
+    {
+      "file": "src/stainedGlass/prompt.ts",
+      "line": 250,
+      "column": 38,
+      "name": "letters",
+      "start": 14151,
+      "end": 14158,
+      "symbolId": null,
+      "paths": [
+        {
+          "originId": "src/stainedGlass/prompt.ts#14151",
+          "segments": [
+            "letters",
+            "[number]",
+            "any"
+          ],
+          "classification": "structural"
+        }
+      ]
+    },
+    {
+      "file": "src/stainedGlass/prompt.ts",
+      "line": 255,
+      "column": 21,
+      "name": "letters",
+      "start": 14311,
+      "end": 14318,
+      "symbolId": null,
+      "paths": [
+        {
+          "originId": "src/stainedGlass/prompt.ts#14311",
+          "segments": [
+            "letters",
+            "[number]",
+            "any"
+          ],
+          "classification": "structural"
+        }
+      ]
+    },
+    {
+      "file": "src/stainedGlass/prompt.ts",
+      "line": 256,
+      "column": 21,
+      "name": "raw",
+      "start": 14357,
+      "end": 14360,
+      "symbolId": "src/stainedGlass/prompt.ts#14324:raw",
+      "paths": [
+        {
+          "originId": "src/stainedGlass/prompt.ts#14324",
+          "segments": [
+            "raw",
+            "any"
+          ],
+          "classification": "direct"
+        }
+      ]
+    },
+    {
+      "file": "src/stainedGlass/prompt.ts",
+      "line": 273,
+      "column": 36,
+      "name": "glass",
+      "start": 15118,
+      "end": 15123,
+      "symbolId": null,
+      "paths": [
+        {
+          "originId": "src/stainedGlass/prompt.ts#15118",
+          "segments": [
+            "glass",
+            "[number]",
+            "any"
+          ],
+          "classification": "structural"
+        }
+      ]
+    },
+    {
+      "file": "src/stainedGlass/prompt.ts",
+      "line": 273,
+      "column": 58,
+      "name": "glass",
+      "start": 15140,
+      "end": 15145,
+      "symbolId": null,
+      "paths": [
+        {
+          "originId": "src/stainedGlass/prompt.ts#15140",
+          "segments": [
+            "glass",
+            "[number]",
+            "any"
+          ],
+          "classification": "structural"
+        }
+      ]
+    },
+    {
+      "file": "src/stainedGlass/prompt.ts",
+      "line": 276,
+      "column": 19,
+      "name": "glass",
+      "start": 15248,
+      "end": 15253,
+      "symbolId": null,
+      "paths": [
+        {
+          "originId": "src/stainedGlass/prompt.ts#15248",
+          "segments": [
+            "glass",
+            "[number]",
+            "any"
+          ],
+          "classification": "structural"
+        }
+      ]
+    },
+    {
+      "file": "src/stainedGlass/prompt.ts",
+      "line": 277,
+      "column": 24,
+      "name": "c",
+      "start": 15293,
+      "end": 15294,
+      "symbolId": "src/stainedGlass/prompt.ts#15259:c",
+      "paths": [
+        {
+          "originId": "src/stainedGlass/prompt.ts#15259",
+          "segments": [
+            "c",
+            "any"
+          ],
+          "classification": "direct"
+        }
+      ]
+    },
+    {
+      "file": "src/stainedGlass/prompt.ts",
+      "line": 287,
+      "column": 37,
+      "name": "rows",
+      "start": 15629,
+      "end": 15633,
+      "symbolId": null,
+      "paths": [
+        {
+          "originId": "src/stainedGlass/prompt.ts#15629",
+          "segments": [
+            "rows",
+            "[number]",
+            "any"
+          ],
+          "classification": "structural"
+        }
+      ]
+    },
+    {
+      "file": "src/stainedGlass/prompt.ts",
+      "line": 292,
+      "column": 15,
+      "name": "rows",
+      "start": 15799,
+      "end": 15803,
+      "symbolId": null,
+      "paths": [
+        {
+          "originId": "src/stainedGlass/prompt.ts#15799",
+          "segments": [
+            "rows",
+            "[number]",
+            "any"
+          ],
+          "classification": "structural"
+        }
+      ]
+    },
+    {
+      "file": "src/stainedGlass/prompt.ts",
+      "line": 293,
+      "column": 20,
+      "name": "row",
+      "start": 15841,
+      "end": 15844,
+      "symbolId": "src/stainedGlass/prompt.ts#15809:row",
+      "paths": [
+        {
+          "originId": "src/stainedGlass/prompt.ts#15809",
+          "segments": [
+            "row",
+            "any"
+          ],
+          "classification": "direct"
+        }
+      ]
+    },
+    {
+      "file": "src/stainedGlass/prompt.ts",
+      "line": 312,
+      "column": 38,
+      "name": "lines",
+      "start": 16444,
+      "end": 16449,
+      "symbolId": null,
+      "paths": [
+        {
+          "originId": "src/stainedGlass/prompt.ts#16444",
+          "segments": [
+            "lines",
+            "[number]",
+            "any"
+          ],
+          "classification": "structural"
+        }
+      ]
+    },
+    {
+      "file": "src/stainedGlass/prompt.ts",
+      "line": 312,
+      "column": 60,
+      "name": "lines",
+      "start": 16466,
+      "end": 16471,
+      "symbolId": null,
+      "paths": [
+        {
+          "originId": "src/stainedGlass/prompt.ts#16466",
+          "segments": [
+            "lines",
+            "[number]",
+            "any"
+          ],
+          "classification": "structural"
+        }
+      ]
+    },
+    {
+      "file": "src/stainedGlass/prompt.ts",
+      "line": 315,
+      "column": 15,
+      "name": "lines",
+      "start": 16571,
+      "end": 16576,
+      "symbolId": null,
+      "paths": [
+        {
+          "originId": "src/stainedGlass/prompt.ts#16571",
+          "segments": [
+            "lines",
+            "[number]",
+            "any"
+          ],
+          "classification": "structural"
+        }
+      ]
+    },
+    {
+      "file": "src/stainedGlass/prompt.ts",
+      "line": 315,
+      "column": 42,
+      "name": "line",
+      "start": 16598,
+      "end": 16602,
+      "symbolId": "src/stainedGlass/prompt.ts#16582:line",
+      "paths": [
+        {
+          "originId": "src/stainedGlass/prompt.ts#16582",
+          "segments": [
+            "line",
+            "any"
+          ],
+          "classification": "direct"
+        }
+      ]
+    },
+    {
+      "file": "src/svgProcessor.ts",
+      "line": 1099,
+      "column": 59,
+      "name": "Map",
+      "start": 36377,
+      "end": 36380,
+      "symbolId": "node_modules/typescript/lib/lib.es2015.collection.d.ts#2304:Map",
+      "paths": [
+        {
+          "originId": "node_modules/typescript/lib/lib.es2015.iterable.d.ts#5333",
+          "segments": [
+            "Map",
+            "return",
+            "key",
+            "any"
+          ],
+          "classification": "structural"
+        },
+        {
+          "originId": "node_modules/typescript/lib/lib.es2015.iterable.d.ts#5338",
+          "segments": [
+            "Map",
+            "return",
+            "value",
+            "any"
+          ],
+          "classification": "structural"
+        }
+      ]
+    }
+  ],
+  "origins": [
+    {
+      "id": "node_modules/@xmldom/xmldom/index.d.ts#71982",
+      "file": "node_modules/@xmldom/xmldom/index.d.ts",
+      "line": 1797,
+      "column": 13,
+      "key": "86cf0d22b123bb50ccf453d45b5671243c68a6ce5121c58a9f996d328f130e5a",
+      "label": "ErrorHandlerFunction.context",
+      "exact": true,
+      "packageName": "@xmldom/xmldom"
+    },
+    {
+      "id": "node_modules/typescript/lib/lib.es2015.core.d.ts#12091",
+      "file": "node_modules/typescript/lib/lib.es2015.core.d.ts",
+      "line": 313,
+      "column": 48,
+      "key": "015015b9a8fad90a56f1d94fbb94ec7c88e5a0f310d2206ba005ad89375ce076",
+      "label": "ObjectConstructor.assign",
+      "exact": true,
+      "packageName": "typescript"
+    },
+    {
+      "id": "node_modules/typescript/lib/lib.es2015.iterable.d.ts#5333",
+      "file": "node_modules/typescript/lib/lib.es2015.iterable.d.ts",
+      "line": 182,
+      "column": 17,
+      "key": "4a13d65c0833e6f8b56d4f86a62cd8dda07f084b42647ac183395e2fc17f8cfe",
+      "label": "MapConstructor",
+      "exact": true,
+      "packageName": "typescript"
+    },
+    {
+      "id": "node_modules/typescript/lib/lib.es2015.iterable.d.ts#5338",
+      "file": "node_modules/typescript/lib/lib.es2015.iterable.d.ts",
+      "line": 182,
+      "column": 22,
+      "key": "bfc350d908abd9cffe002ea8b4929fee0eb1f1bd73e7304b477ab8317dade495",
+      "label": "MapConstructor",
+      "exact": true,
+      "packageName": "typescript"
+    },
+    {
+      "id": "node_modules/typescript/lib/lib.es5.d.ts#6331",
+      "file": "node_modules/typescript/lib/lib.es5.d.ts",
+      "line": 188,
+      "column": 31,
+      "key": "ac65dc8e7ecb34287ba8702798ab45409df96c3b70b40e6ef09a8694d87930c9",
+      "label": "ObjectConstructor.create",
+      "exact": true,
+      "packageName": "typescript"
+    },
+    {
+      "id": "node_modules/typescript/lib/lib.es5.d.ts#7121",
+      "file": "node_modules/typescript/lib/lib.es5.d.ts",
+      "line": 203,
+      "column": 5,
+      "key": "d2395231d43dedeb7d2975845d03c149d50f313f4cc645e7dad9fcd122d11595",
+      "label": "ObjectConstructor.defineProperty",
+      "exact": false,
+      "packageName": "typescript"
+    },
+    {
+      "id": "node_modules/typescript/lib/lib.es5.d.ts#11206",
+      "file": "node_modules/typescript/lib/lib.es5.d.ts",
+      "line": 301,
+      "column": 16,
+      "key": "614cd474ad5306f58c508ed55959fa55777507138e1eb88cfbf3d66345c6f8be",
+      "label": "Function.prototype",
+      "exact": true,
+      "packageName": "typescript"
+    },
+    {
+      "id": "src/stainedGlass/layout.ts#1681",
+      "file": "src/stainedGlass/layout.ts",
+      "line": 67,
+      "column": 3,
+      "key": "cb88aa3e327b499f379e74d961d205cd9cb672b9a130ba737e5757e7bc173faa",
+      "label": "StainedGlassLayoutOptions.text",
+      "exact": false
+    },
+    {
+      "id": "src/stainedGlass/prompt.ts#13196",
+      "file": "src/stainedGlass/prompt.ts",
+      "line": 227,
+      "column": 14,
+      "key": "f7d3e7305555ad3507c2e3aa891ddb422019aa1019bcbd490f9513c465d54f5c",
+      "label": "box.value",
+      "exact": false
+    },
+    {
+      "id": "src/stainedGlass/prompt.ts#13385",
+      "file": "src/stainedGlass/prompt.ts",
+      "line": 231,
+      "column": 21,
+      "key": "780d00fe59bd0afb4fbf6fc46734b0deb1c81293bbe3aab3cb36b8cc44187b64",
+      "label": "box.v",
+      "exact": false
+    },
+    {
+      "id": "src/stainedGlass/prompt.ts#14151",
+      "file": "src/stainedGlass/prompt.ts",
+      "line": 250,
+      "column": 38,
+      "key": "d190ef7b96ff67e14feb89513c7efa2ace499bea04679b6797d9da9abd6c89c1",
+      "label": "parseStainedGlassBrief.length.letters",
+      "exact": false
+    },
+    {
+      "id": "src/stainedGlass/prompt.ts#14311",
+      "file": "src/stainedGlass/prompt.ts",
+      "line": 255,
+      "column": 21,
+      "key": "dffc6850ba05f5b0c1ca092bc6857fdfd82a3aaaf5d5d45fbb8898fbe2c15034",
+      "label": "letters.map.letters",
+      "exact": false
+    },
+    {
+      "id": "src/stainedGlass/prompt.ts#14324",
+      "file": "src/stainedGlass/prompt.ts",
+      "line": 255,
+      "column": 34,
+      "key": "800437050eefd0a69a781c8ba646635a021e36403424b6026f8e6ec50a0c08e3",
+      "label": "letters.raw",
+      "exact": false
+    },
+    {
+      "id": "src/stainedGlass/prompt.ts#15118",
+      "file": "src/stainedGlass/prompt.ts",
+      "line": 273,
+      "column": 36,
+      "key": "e40f6d1225f69fc33a82d347c0e12b2543019a7e5081c1744cccaa981637e976",
+      "label": "parseStainedGlassBrief.length.glass",
+      "exact": false
+    },
+    {
+      "id": "src/stainedGlass/prompt.ts#15140",
+      "file": "src/stainedGlass/prompt.ts",
+      "line": 273,
+      "column": 58,
+      "key": "5e55d75b3604a8fbeda377108cda848bd7aacb0d606bcfab9efca3be45a0f8e3",
+      "label": "parseStainedGlassBrief.length.glass",
+      "exact": false
+    },
+    {
+      "id": "src/stainedGlass/prompt.ts#15248",
+      "file": "src/stainedGlass/prompt.ts",
+      "line": 276,
+      "column": 19,
+      "key": "63ff72f23326f78aea10e98388a620fc9c07a0728740cdded36dc4ed42531d1e",
+      "label": "glass.map.glass",
+      "exact": false
+    },
+    {
+      "id": "src/stainedGlass/prompt.ts#15259",
+      "file": "src/stainedGlass/prompt.ts",
+      "line": 276,
+      "column": 30,
+      "key": "69d2ad9c03c2c86ff3a5d5ab91b8d7ff1102cf850053ea0830b52e544473051b",
+      "label": "glass.c",
+      "exact": false
+    },
+    {
+      "id": "src/stainedGlass/prompt.ts#15629",
+      "file": "src/stainedGlass/prompt.ts",
+      "line": 287,
+      "column": 37,
+      "key": "571b014593058a95117477b7db14854cc93ae5205937736f8ef70f5b26e2c2e6",
+      "label": "parseStainedGlassBrief.length.rows",
+      "exact": false
+    },
+    {
+      "id": "src/stainedGlass/prompt.ts#15799",
+      "file": "src/stainedGlass/prompt.ts",
+      "line": 292,
+      "column": 15,
+      "key": "6781122e969c092e92b202b72f591ca1af89cd039b6e40247173ba28f2f49cf2",
+      "label": "parseStainedGlassBrief.rows.map.rows",
+      "exact": false
+    },
+    {
+      "id": "src/stainedGlass/prompt.ts#15809",
+      "file": "src/stainedGlass/prompt.ts",
+      "line": 292,
+      "column": 25,
+      "key": "9f305b7e1f04758436e69731f45270f5225ec826bfbe4448501cc3bd45ed72d2",
+      "label": "parseStainedGlassBrief.rows.row",
+      "exact": false
+    },
+    {
+      "id": "src/stainedGlass/prompt.ts#16444",
+      "file": "src/stainedGlass/prompt.ts",
+      "line": 312,
+      "column": 38,
+      "key": "bc59acfbde54085ec34935ee8acb8b0cf7d982c61fd78c2a15ebe2c0cb0a4875",
+      "label": "parseStainedGlassBrief.length.lines",
+      "exact": false
+    },
+    {
+      "id": "src/stainedGlass/prompt.ts#16466",
+      "file": "src/stainedGlass/prompt.ts",
+      "line": 312,
+      "column": 60,
+      "key": "64c12026ea9b3cb3b7e5ba1e2cca629d831cbb570db051f352447c3b4b9365f0",
+      "label": "parseStainedGlassBrief.length.lines",
+      "exact": false
+    },
+    {
+      "id": "src/stainedGlass/prompt.ts#16571",
+      "file": "src/stainedGlass/prompt.ts",
+      "line": 315,
+      "column": 15,
+      "key": "20990c16476b14df647a1fcc8e71facda5ef894881845940fe3d080fe202ef66",
+      "label": "parseStainedGlassBrief.map.lines",
+      "exact": false
+    },
+    {
+      "id": "src/stainedGlass/prompt.ts#16582",
+      "file": "src/stainedGlass/prompt.ts",
+      "line": 315,
+      "column": 26,
+      "key": "bee2e8d979e6c77edd9ab4e2b7d96af81ea45f5f1def6944a6d4f664143e90d0",
+      "label": "parseStainedGlassBrief.line",
+      "exact": false
+    }
+  ]
+}

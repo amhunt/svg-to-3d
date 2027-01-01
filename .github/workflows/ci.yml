@@ -33,6 +33,46 @@ jobs:
       # imports would otherwise only show up at publish
       - run: npm run typecheck
 
+  anyhunt:
+    name: AnyHunt regressions
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          path: current
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: current/package-lock.json
+      - name: Check the committed baseline
+        working-directory: current
+        run: |
+          npm ci --ignore-scripts
+          npm run anyhunt
+
+      # Protect improvements since the snapshot, even if a PR edits it.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        if: github.event_name == 'pull_request'
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+      - name: Compare the proposed merge with the pull request base
+        if: github.event_name == 'pull_request'
+        run: |
+          npm ci --prefix base --ignore-scripts
+          # The PR introducing AnyHunt has no analyzer on its base branch.
+          tools=base
+          if [ ! -f base/hunt-any.config.json ]; then tools=current; fi
+          cli="$tools/node_modules/.bin/hunt-any"
+          config="$tools/hunt-any.config.json"
+          report="$RUNNER_TEMP/hunt-any-base.json"
+          "$cli" scan -p base/tsconfig.build.json --config "$config" --json "$report" --limit 0
+          "$cli" check -p current/tsconfig.build.json --config "$config" --baseline "$report" --limit 3
+
   test:
     name: Tests (Node ${{ matrix.node }})
     runs-on: ubuntu-latest
